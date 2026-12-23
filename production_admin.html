@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAFAP — لوحة تحكم الحاسبة</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #141418;
+      --card-2: #1b1b21;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f4f1ea;
+      --muted: #a6a197;
+      --border: rgba(212, 175, 55, 0.25);
+      --ok: #2ecc71;
+      --warn: #f1c40f;
+      --danger: #e74c3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #1d1910 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 20px;
+    }
+    .brand { color: var(--gold); font-weight: 800; font-size: 18px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 13px;
+    }
+    .btn:hover, .btn.active { border-color: var(--gold); background: var(--gold-soft); }
+    .btn-gold { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 700; }
+    .btn-danger { border-color: rgba(231,76,60,0.5); color: #ff8a7d; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 16px;
+    }
+    .login-box { max-width: 420px; margin: 60px auto; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.14); background: var(--card-2);
+      color: var(--text); font-size: 13px;
+    }
+    .lead-card {
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    }
+    .lead-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
+      border: 1px solid rgba(255,255,255,0.16); margin-inline-start: 6px;
+    }
+    .badge.ok { border-color: rgba(46,204,113,0.5); color: var(--ok); }
+    .badge.warn { border-color: rgba(241,196,15,0.5); color: var(--warn); }
+    .ranges { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--gold); margin: 8px 0; }
+    .summary { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
+    .lead-controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; align-items: end;
+    }
+    .q-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .opt-row {
+      display: grid; grid-template-columns: 2fr 2fr 1fr 1fr 1fr 1fr auto;
+      gap: 8px; align-items: center; margin-top: 8px;
+    }
+    @media (max-width: 820px) { .opt-row { grid-template-columns: 1fr 1fr; } }
+    .msg { font-size: 13px; margin-top: 8px; color: var(--ok); }
+    .err { font-size: 13px; margin-top: 8px; color: var(--danger); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginView" class="card login-box">
+      <div class="brand" style="margin-bottom:14px;">MAFAP Admin — دخول الحاسبة</div>
+      <div style="margin-bottom:10px;">
+        <label>البريد الإلكتروني</label>
+        <input id="emailInput" type="email" autocomplete="username" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>كلمة المرور</label>
+        <input id="passInput" type="password" autocomplete="current-password" />
+      </div>
+      <button class="btn btn-gold" id="loginBtn" style="width:100%;">تسجيل الدخول</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+
+    <div id="dashView" class="hidden">
+      <div class="topbar">
+        <div class="brand">MAFAP • لوحة تحكم الحاسبة</div>
+        <div class="tabs">
+          <button class="btn active" id="tabLeads">العملاء (لايف)</button>
+          <button class="btn" id="tabQuestions">الأسئلة والأسعار</button>
+          <button class="btn" id="tabBackup">JSON نسخ احتياطي</button>
+          <button class="btn btn-danger" id="logoutBtn">خروج</button>
+        </div>
+      </div>
+
+      <section id="panelLeads" class="card">
+        <div class="lead-head">
+          <h3 style="margin:0;">الطلبات اللحظية</h3>
+          <span class="badge" id="leadsCount">0 طلب</span>
+        </div>
+        <div id="leadsList"></div>
+      </section>
+
+      <section id="panelQuestions" class="card hidden">
+        <div class="lead-head">
+          <h3 style="margin:0;">محرر الأسئلة والأسعار (EGP)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="addQuestionBtn">+ إضافة سؤال</button>
+            <button class="btn btn-gold" id="saveQuestionsBtn">حفظ ونشر في Firestore</button>
+          </div>
+        </div>
+        <div id="questionsEditor"></div>
+        <div class="msg" id="qMsg"></div>
+      </section>
+
+      <section id="panelBackup" class="card hidden">
+        <h3 style="margin-top:0;">تصدير / استيراد إعدادات الأسئلة (JSON)</h3>
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="btn" id="exportJsonBtn">تصدير JSON</button>
+          <button class="btn btn-gold" id="importJsonBtn">استيراد JSON إلى المحرر</button>
+        </div>
+        <textarea id="jsonBox" rows="14" dir="ltr"></textarea>
+        <div class="msg" id="jsonMsg"></div>
+      </section>
+    </div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>  
+<script src="firebase-config.js"></script>
+  <script>
+    let firestoreDb = null;
+    let firebaseAuth = null;
+    let questionsData = [];
+    let unsubLeads = null;
+
+    function initFirebase() {
+      if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+        firestoreDb = firebase.firestore();
+        firebaseAuth = firebase.auth();
+      } else if (typeof db !== "undefined" && typeof auth !== "undefined") {
+        firestoreDb = db;
+        firebaseAuth = auth;
+      }
+    }
+
+    function fmtEGP(n) { return Number(n || 0).toLocaleString("ar-EG") + " ج.م"; }
+
+    function switchTab(tab) {
+      ["Leads", "Questions", "Backup"].forEach(name => {
+        document.getElementById("tab" + name).classList.toggle("active", name === tab);
+        document.getElementById("panel" + name).classList.toggle("hidden", name !== tab);
+      });
+    }
+
+    function renderLeads(docs) {
+      document.getElementById("leadsCount").textContent = `${docs.length} طلب`;
+      const container = document.getElementById("leadsList");
+      if (!docs.length) {
+        container.innerHTML = `<p style="color:var(--muted);">لا توجد طلبات حتى الآن.</p>`;
+        return;
+      }
+      container.innerHTML = docs.map(d => {
+        const x = d.data();
+        const waBadge = x.whatsappClicked
+          ? `<span class="badge ok">ضغط واتساب ✅</span>`
+          : `<span class="badge">لم يضغط واتساب</span>`;
+        const contactBadge = x.contactedByAdmin
+          ? `<span class="badge ok">تم التواصل ✅</span>`
+          : `<span class="badge warn">بانتظار التواصل</span>`;
+        const loc = `${x.city || "—"} / ${x.country || "—"}`;
+        const sumText = Array.isArray(x.summary)
+          ? x.summary.map(s => `${s.question}: ${(s.choices || []).join("، ")}`).join(" | ")
+          : "";
+        return `
+          <div class="lead-card" data-id="${d.id}">
+            <div class="lead-head">
+              <div>
+                <strong>${x.clientName || "—"}</strong> • <span dir="ltr">${x.phone || "—"}</span>
+                <span class="badge">${loc}</span>
+                ${waBadge}
+                ${contactBadge}
+              </div>
+              <button class="btn btn-danger del-lead" data-id="${d.id}">حذف</button>
+            </div>
+            <div class="ranges">
+              <span>MAFAP: ${fmtEGP(x.mafapMin)} — ${fmtEGP(x.mafapMax)}</span>
+              <span style="color:#d8d3c8;">السوق: ${fmtEGP(x.marketMin)} — ${fmtEGP(x.marketMax)}</span>
+            </div>
+            <div class="summary">${sumText}</div>
+            <div class="lead-controls">
+              <div>
+                <label>حالة الطلب</label>
+                <select class="lead-status">
+                  ${["new","contacted","negotiating","won","closed"].map(st =>
+                    `<option value="${st}" ${(x.status || "new") === st ? "selected" : ""}>${st}</option>`
+                  ).join("")}
+                </select>
+              </div>
+              <div>
+                <label>تم التواصل بواسطة الأدمن</label>
+                <select class="lead-contacted">
+                  <option value="false" ${!x.contactedByAdmin ? "selected" : ""}>لا</option>
+                  <option value="true" ${x.contactedByAdmin ? "selected" : ""}>نعم ✅</option>
+                </select>
+              </div>
+              <div>
+                <label>ملاحظة</label>
+                <input class="lead-note" type="text" value="${(x.adminNote || "").replace(/"/g, "&quot;")}" />
+              </div>
+              <div>
+                <button class="btn btn-gold save-lead" data-id="${d.id}" style="width:100%;">حفظ التعديل</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".save-lead").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          const card = container.querySelector(`.lead-card[data-id="${id}"]`);
+          const status = card.querySelector(".lead-status").value;
+          const contactedByAdmin = card.querySelector(".lead-contacted").value === "true";
+          const adminNote = card.querySelector(".lead-note").value.trim();
+          await firestoreDb.collection("calculator_leads").doc(id).update({
+            status,
+            contactedByAdmin,
+            adminNote,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          btn.textContent = "تم الحفظ ✓";
+          setTimeout(() => (btn.textContent = "حفظ التعديل"), 1200);
+        });
+      });
+
+      container.querySelectorAll(".del-lead").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("تأكيد حذف الطلب؟")) return;
+          await firestoreDb.collection("calculator_leads").doc(btn.dataset.id).delete();
+        });
+      });
+    }
+
+    function renderQuestionsEditor() {
+      const editor = document.getElementById("questionsEditor");
+      editor.innerHTML = questionsData.map((q, qi) => `
+        <div class="q-box">
+          <div class="grid-2">
+            <div>
+              <label>عنوان السؤال (عربي)</label>
+              <input value="${q.titleAr || ""}" oninput="questionsData[${qi}].titleAr=this.value" />
+            </div>
+            <div>
+              <label>Question Title (EN)</label>
+              <input value="${q.titleEn || ""}" oninput="questionsData[${qi}].titleEn=this.value" />
+            </div>
+            <div>
+              <label>نوع الاختيار</label>
+              <select onchange="questionsData[${qi}].type=this.value">
+                <option value="single" ${q.type === "single" ? "selected" : ""}>اختيار واحد</option>
+                <option value="multi" ${q.type === "multi" ? "selected" : ""}>اختيارات متعددة</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:end; gap:8px;">
+              <button class="btn" onclick="addOption(${qi})">+ اختيار</button>
+              <button class="btn btn-danger" onclick="removeQuestion(${qi})">حذف السؤال</button>
+            </div>
+          </div>
+          ${(q.options || []).map((o, oi) => `
+            <div class="opt-row">
+              <input placeholder="اختيار عربي" value="${o.labelAr || ""}" oninput="questionsData[${qi}].options[${oi}].labelAr=this.value" />
+              <input placeholder="Option EN" value="${o.labelEn || ""}" oninput="questionsData[${qi}].options[${oi}].labelEn=this.value" />
+              <input type="number" placeholder="MAFAP Min" value="${o.mafapMin || 0}" oninput="questionsData[${qi}].options[${oi}].mafapMin=Number(this.value)" />
+              <input type="number" placeholder="MAFAP Max" value="${o.mafapMax || 0}" oninput="questionsData[${qi}].options[${oi}].mafapMax=Number(this.value)" />
+              <input type="number" placeholder="Market Min" value="${o.marketMin || 0}" oninput="questionsData[${qi}].options[${oi}].marketMin=Number(this.value)" />
+              <input type="number" placeholder="Market Max" value="${o.marketMax || 0}" oninput="questionsData[${qi}].options[${oi}].marketMax=Number(this.value)" />
+              <button class="btn btn-danger" onclick="removeOption(${qi},${oi})">×</button>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    window.addOption = (qi) => {
+      questionsData[qi].options = questionsData[qi].options || [];
+      questionsData[qi].options.push({
+        id: "opt_" + Date.now(),
+        labelAr: "اختيار جديد", labelEn: "New Option",
+        mafapMin: 0, mafapMax: 0, marketMin: 0, marketMax: 0
+      });
+      renderQuestionsEditor();
+    };
+    window.removeOption = (qi, oi) => { questionsData[qi].options.splice(oi, 1); renderQuestionsEditor(); };
+    window.removeQuestion = (qi) => { questionsData.splice(qi, 1); renderQuestionsEditor(); };
+
+    document.getElementById("addQuestionBtn").onclick = () => {
+      questionsData.push({
+        id: "q_" + Date.now(),
+        type: "single",
+        titleAr: "سؤال جديد", titleEn: "New Question",
+        options: []
+      });
+      renderQuestionsEditor();
+    };
+
+    document.getElementById("saveQuestionsBtn").onclick = async () => {
+      await firestoreDb.collection("calculator_config").doc("questions").set({
+        items: questionsData,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      document.getElementById("qMsg").textContent = "تم حفظ ونشر الأسئلة والأسعار بنجاح ✓";
+    };
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      document.getElementById("jsonBox").value = JSON.stringify(questionsData, null, 2);
+      document.getElementById("jsonMsg").textContent = "تم تصدير JSON.";
+    };
+
+    document.getElementById("importJsonBtn").onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonBox").value);
+        if (!Array.isArray(parsed)) throw new Error("Must be array");
+        questionsData = parsed;
+        renderQuestionsEditor();
+        switchTab("Questions");
+        document.getElementById("qMsg").textContent = "تم الاستيراد إلى المحرر — اضغط حفظ ونشر لتطبيقها.";
+      } catch (e) {
+        document.getElementById("jsonMsg").textContent = "JSON غير صالح.";
+      }
+    };
+
+    document.getElementById("tabLeads").onclick = () => switchTab("Leads");
+    document.getElementById("tabQuestions").onclick = () => switchTab("Questions");
+    document.getElementById("tabBackup").onclick = () => switchTab("Backup");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passInput").value;
+      const err = document.getElementById("loginErr");
+      err.textContent = "";
+      try {
+        await firebaseAuth.signInWithEmailAndPassword(email, pass);
+      } catch (e) {
+        err.textContent = "بيانات الدخول غير صحيحة.";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => firebaseAuth.signOut();
+
+    initFirebase();
+    firebaseAuth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        if (unsubLeads) unsubLeads();
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("dashView").classList.add("hidden");
+        return;
+      }
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+
+      const qDoc = await firestoreDb.collection("calculator_config").doc("questions").get();
+      if (qDoc.exists && Array.isArray(qDoc.data().items)) {
+        questionsData = qDoc.data().items;
+      }
+      renderQuestionsEditor();
+
+      unsubLeads = firestoreDb.collection("calculator_leads")
+        .orderBy("createdAt", "desc")
+        .onSnapshot((snap) => renderLeads(snap.docs));
+    });
+  </script>
+</body>
+</html>

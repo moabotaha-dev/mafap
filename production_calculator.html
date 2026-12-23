@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAFAP — حاسبة تكلفة الإنتاج</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #141418;
+      --card-2: #1b1b21;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f4f1ea;
+      --muted: #a6a197;
+      --border: rgba(212, 175, 55, 0.25);
+      --ok: #2ecc71;
+      --danger: #e74c3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #1d1910 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s ease;
+    }
+    .btn:hover { border-color: var(--gold); background: var(--gold-soft); }
+    .btn-gold {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .btn-gold:hover { filter: brightness(1.06); background: var(--gold); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+    }
+    .progress-wrap {
+      height: 6px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #b8911e, var(--gold));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .step-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    h1, h2 { margin: 0 0 12px; font-weight: 700; }
+    h1 { font-size: 22px; color: var(--gold); }
+    h2 { font-size: 20px; }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .opt {
+      text-align: start;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .opt:hover { border-color: var(--gold); }
+    .opt.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      box-shadow: inset 0 0 0 1px var(--gold);
+    }
+    .form-grid { display: grid; gap: 14px; margin-top: 16px; }
+    label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 15px;
+    }
+    input:focus { outline: none; border-color: var(--gold); }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .box .tag { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .box .range { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .box.market .range { color: #e2dfd7; }
+    .note { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .err { color: var(--danger); font-size: 13px; margin-top: 8px; }
+    .ok { color: var(--ok); font-size: 13px; margin-top: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">MAFAP • <span id="brandSub">حاسبة الإنتاج</span></div>
+      <button class="btn" id="langBtn" type="button">English</button>
+    </div>
+
+    <div class="card">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div id="app"></div>
+    </div>
+  </div>
+
+  <!-- لو ملف firebase-config.js موجود في نفس المجلد هيشتغل تلقائي -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>  
+<script src="firebase-config.js"></script>
+  <script>
+    const WHATSAPP_NUMBER = "201000000000"; // عدّل لرقم واتساب MAFAP بصيغة دولية بدون +
+
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "project_type",
+        type: "single",
+        titleAr: "نوع العمل الفني",
+        titleEn: "Project Type",
+        options: [
+          { id: "short", labelAr: "فيلم قصير", labelEn: "Short Film", mafapMin: 35000, mafapMax: 90000, marketMin: 50000, marketMax: 130000 },
+          { id: "feature", labelAr: "فيلم طويل", labelEn: "Feature Film", mafapMin: 450000, mafapMax: 1200000, marketMin: 650000, marketMax: 1800000 },
+          { id: "series", labelAr: "مسلسل (باقة أساسية)", labelEn: "Series (Base)", mafapMin: 600000, mafapMax: 2000000, marketMin: 900000, marketMax: 3000000 },
+          { id: "commercial", labelAr: "إعلان / محتوى رقمي", labelEn: "Commercial / Digital", mafapMin: 40000, mafapMax: 180000, marketMin: 60000, marketMax: 260000 }
+        ]
+      },
+      {
+        id: "services",
+        type: "multi",
+        titleAr: "الخدمات المطلوبة (يمكن اختيار أكثر من خدمة)",
+        titleEn: "Required Services (Multi-select)",
+        options: [
+          { id: "script", labelAr: "تطوير ومعالجة / سيناريو", labelEn: "Script & Development", mafapMin: 10000, mafapMax: 35000, marketMin: 15000, marketMax: 55000 },
+          { id: "shooting", labelAr: "تصوير ومعدات وإضاءة", labelEn: "Camera & Lighting", mafapMin: 25000, mafapMax: 120000, marketMin: 40000, marketMax: 180000 },
+          { id: "post", labelAr: "مونتاج وتلوين وصوت 5.1", labelEn: "Edit, Grade & 5.1 Sound", mafapMin: 15000, mafapMax: 65000, marketMin: 25000, marketMax: 100000 },
+          { id: "dcp", labelAr: "تسليم ماستر / DCP", labelEn: "Master / DCP Delivery", mafapMin: 5000, mafapMax: 18000, marketMin: 8000, marketMax: 28000 }
+        ]
+      },
+      {
+        id: "locations",
+        type: "single",
+        titleAr: "المواقع وحجم التنفيذ",
+        titleEn: "Locations & Scale",
+        options: [
+          { id: "single_loc", labelAr: "موقع داخلي واحد", labelEn: "Single Interior", mafapMin: 5000, mafapMax: 15000, marketMin: 8000, marketMax: 25000 },
+          { id: "multi_loc", labelAr: "مواقع متعددة داخل القاهرة والجيزة", labelEn: "Multiple Cairo/Giza Sites", mafapMin: 15000, mafapMax: 55000, marketMin: 25000, marketMax: 85000 },
+          { id: "travel", labelAr: "تصوير خارجي / سفر", labelEn: "Exterior / Travel", mafapMin: 35000, mafapMax: 140000, marketMin: 55000, marketMax: 220000 }
+        ]
+      },
+      {
+        id: "cast",
+        type: "single",
+        titleAr: "مستوى التمثيل والمواهب",
+        titleEn: "Cast Tier",
+        options: [
+          { id: "new_faces", labelAr: "وجوه جديدة / ورش", labelEn: "New Faces / Workshops", mafapMin: 5000, mafapMax: 20000, marketMin: 8000, marketMax: 30000 },
+          { id: "pro_cast", labelAr: "ممثلون محترفون", labelEn: "Pro Actors", mafapMin: 25000, mafapMax: 120000, marketMin: 40000, marketMax: 180000 },
+          { id: "stars", labelAr: "نجوم صف أول", labelEn: "A-List Stars", mafapMin: 120000, mafapMax: 600000, marketMin: 180000, marketMax: 950000 }
+        ]
+      }
+    ];
+
+    const LANG_KEY = "mafap_calc_lang";
+    let lang = localStorage.getItem(LANG_KEY) || "ar";
+    let questions = DEFAULT_QUESTIONS;
+    let step = 0; // 0 .. questions.length-1 = أسئلة، questions.length = بيانات العميل، +1 = النتيجة
+    let answers = {}; // { qId: [optId, ...] }
+    let clientInfo = { name: "", phone: "" };
+    let geoInfo = { city: "Unknown", country: "Unknown" };
+    let savedLeadId = null;
+    let firestoreDb = null;
+
+    function t(ar, en) { return lang === "ar" ? ar : en; }
+    function fmtEGP(n) { return Number(n || 0).toLocaleString(lang === "ar" ? "ar-EG" : "en-US") + (lang === "ar" ? " ج.م" : " EGP"); }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+      document.getElementById("brandSub").textContent = t("حاسبة الإنتاج", "Production Estimator");
+      render();
+    }
+
+    function initFirebaseIfReady() {
+      try {
+        if (typeof db !== "undefined" && db && typeof db.collection === "function") {
+          firestoreDb = db;
+        } else if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+          firestoreDb = firebase.firestore();
+        }
+      } catch (_) {}
+    }
+
+    async function loadQuestions() {
+      initFirebaseIfReady();
+      if (!firestoreDb) return;
+      try {
+        const doc = await firestoreDb.collection("calculator_config").doc("questions").get();
+        if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
+          questions = doc.data().items;
+        }
+      } catch (_) {}
+    }
+
+    async function fetchGeo() {
+      try {
+        const res = await fetch("https://ipwho.is/", { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.success) {
+          geoInfo = { city: data.city || "Unknown", country: data.country || "Unknown" };
+        }
+      } catch (_) {}
+    }
+
+    function computeTotals() {
+      let mafapMin = 0, mafapMax = 0, marketMin = 0, marketMax = 0;
+      const summary = [];
+      for (const q of questions) {
+        const selectedIds = answers[q.id] || [];
+        const picked = q.options.filter(o => selectedIds.includes(o.id));
+        for (const o of picked) {
+          mafapMin += Number(o.mafapMin || 0);
+          mafapMax += Number(o.mafapMax || 0);
+          marketMin += Number(o.marketMin || 0);
+          marketMax += Number(o.marketMax || 0);
+        }
+        summary.push({
+          question: t(q.titleAr, q.titleEn),
+          choices: picked.map(o => t(o.labelAr, o.labelEn))
+        });
+      }
+      return { mafapMin, mafapMax, marketMin, marketMax, summary };
+    }
+
+    function toggleOption(q, optId) {
+      const curr = new Set(answers[q.id] || []);
+      if (q.type === "single") {
+        answers[q.id] = [optId];
+      } else {
+        if (curr.has(optId)) curr.delete(optId);
+        else curr.add(optId);
+        answers[q.id] = Array.from(curr);
+      }
+      render();
+    }
+
+    async function submitLead() {
+      const nameInput = document.getElementById("clientName");
+      const phoneInput = document.getElementById("clientPhone");
+      const errEl = document.getElementById("formErr");
+      const name = (nameInput.value || "").trim();
+      const phone = (phoneInput.value || "").trim();
+
+      if (!name || phone.length < 7) {
+        errEl.textContent = t("من فضلك أدخل الاسم ورقم الموبايل بشكل صحيح.", "Please enter your name and a valid phone number.");
+        return;
+      }
+      clientInfo = { name, phone };
+      const totals = computeTotals();
+
+      initFirebaseIfReady();
+      if (firestoreDb) {
+        try {
+          const payload = {
+            clientName: name,
+            phone,
+            city: geoInfo.city,
+            country: geoInfo.country,
+            answers,
+            summary: totals.summary,
+            mafapMin: totals.mafapMin,
+            mafapMax: totals.mafapMax,
+            marketMin: totals.marketMin,
+            marketMax: totals.marketMax,
+            status: "new",
+            contactedByAdmin: false,
+            whatsappClicked: false,
+            adminNote: "",
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          const ref = await firestoreDb.collection("calculator_leads").add(payload);
+          savedLeadId = ref.id;
+        } catch (e) {
+          errEl.textContent = t("تم عرض التقدير، لكن تعذر الحفظ السحابي الآن.", "Estimate shown, but cloud save failed.");
+        }
+      }
+      step = questions.length + 1;
+      render();
+    }
+
+    async function openWhatsApp() {
+      const totals = computeTotals();
+      if (firestoreDb && savedLeadId) {
+        try {
+          await firestoreDb.collection("calculator_leads").doc(savedLeadId).update({
+            whatsappClicked: true,
+            whatsappClickedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (_) {}
+      }
+      const msg = [
+        `مرحباً MAFAP، أنا ${clientInfo.name} (${clientInfo.phone})`,
+        `التقدير لدى MAFAP: ${fmtEGP(totals.mafapMin)} - ${fmtEGP(totals.mafapMax)}`,
+        `متوسط السوق الخارجي: ${fmtEGP(totals.marketMin)} - ${fmtEGP(totals.marketMax)}`
+      ].join("\n");
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const totalSteps = questions.length + 1;
+      const pct = Math.min(100, Math.round((step / totalSteps) * 100));
+      document.getElementById("progressBar").style.width = pct + "%";
+
+      if (step < questions.length) {
+        const q = questions[step];
+        const selected = answers[q.id] || [];
+        app.innerHTML = `
+          <div class="step-meta">${t("خطوة", "Step")} ${step + 1} / ${questions.length}</div>
+          <h2>${t(q.titleAr, q.titleEn)}</h2>
+          <div class="options">
+            ${q.options.map(o => `
+              <button type="button" class="opt ${selected.includes(o.id) ? "active" : ""}" data-opt="${o.id}">
+                ${t(o.labelAr, o.labelEn)}
+              </button>
+            `).join("")}
+          </div>
+          <div class="nav-row">
+            <button type="button" class="btn" id="prevBtn" ${step === 0 ? "disabled" : ""}>${t("السابق", "Back")}</button>
+            <button type="button" class="btn btn-gold" id="nextBtn" ${selected.length === 0 ? "disabled" : ""}>${t("التالي", "Next")}</button>
+          </div>
+        `;
+        app.querySelectorAll(".opt").forEach(btn => {
+          btn.addEventListener("click", () => toggleOption(q, btn.dataset.opt));
+        });
+        document.getElementById("prevBtn").onclick = () => { step--; render(); };
+        document.getElementById("nextBtn").onclick = () => { step++; render(); };
+        return;
+      }
+
+      if (step === questions.length) {
+        app.innerHTML = `
+          <div class="step-meta">${t("الخطوة الأخيرة", "Final Step")}</div>
+          <h1>${t("أدخل بياناتك لعرض التقدير", "Enter Your Details for the Estimate")}</h1>
+          <div class="form-grid">
+            <div>
+              <label>${t("الاسم الكامل", "Full Name")}</label>
+              <input id="clientName" type="text" value="${clientInfo.name}" placeholder="${t("مثال: أحمد محمود", "e.g. Ahmed Mahmoud")}" />
+            </div>
+            <div>
+              <label>${t("رقم الموبايل / واتساب", "Phone / WhatsApp")}</label>
+              <input id="clientPhone" type="tel" value="${clientInfo.phone}" placeholder="01xxxxxxxxx" />
+            </div>
+          </div>
+          <div class="err" id="formErr"></div>
+          <div class="nav-row">
+            <button type="button" class="btn" id="prevBtn">${t("السابق", "Back")}</button>
+            <button type="button" class="btn btn-gold" id="submitBtn">${t("عرض التكلفة التقديرية", "Show Estimate")}</button>
+          </div>
+        `;
+        document.getElementById("prevBtn").onclick = () => { step--; render(); };
+        document.getElementById("submitBtn").onclick = submitLead;
+        return;
+      }
+
+      const totals = computeTotals();
+      app.innerHTML = `
+        <h1>${t("التكلفة التقديرية لمشروعك", "Estimated Production Cost")}</h1>
+        <p class="note">${t("تقدير استرشادي مبني على اختياراتك الحالية وليس عرض سعر نهائياً ملزماً.", "Indicative range based on your selections, not a binding quote.")}</p>
+        <div class="result-grid">
+          <div class="box">
+            <div class="tag">${t("التكلفة لدى MAFAP", "MAFAP Estimate")}</div>
+            <div class="range">${fmtEGP(totals.mafapMin)} — ${fmtEGP(totals.mafapMax)}</div>
+          </div>
+          <div class="box market">
+            <div class="tag">${t("التقدير الموازي خارج الشركة", "External Market Estimate")}</div>
+            <div class="range">${fmtEGP(totals.marketMin)} — ${fmtEGP(totals.marketMax)}</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-gold" id="waBtn">${t("تواصل عبر واتساب بالملخص", "Continue on WhatsApp")}</button>
+          <button type="button" class="btn" id="restartBtn">${t("حساب مشروع آخر", "Start Over")}</button>
+        </div>
+      `;
+      document.getElementById("waBtn").onclick = openWhatsApp;
+      document.getElementById("restartBtn").onclick = () => {
+        step = 0; answers = {}; savedLeadId = null; render();
+      };
+    }
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "ar" ? "en" : "ar";
+      localStorage.setItem(LANG_KEY, lang);
+      applyLang();
+    });
+
+    (async function boot() {
+      applyLang();
+      await Promise.all([loadQuestions(), fetchGeo()]);
+      render();
+    })();
+  </script>
+</body>
+</html>
