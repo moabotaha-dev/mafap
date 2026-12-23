@@ -67,6 +67,7 @@
     }
     .badge.ok { border-color: rgba(46,204,113,0.5); color: var(--ok); }
     .badge.warn { border-color: rgba(241,196,15,0.5); color: var(--warn); }
+    .badge.time { border-color: rgba(212,175,55,0.45); color: var(--gold); }
     .ranges { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--gold); margin: 8px 0; }
     .summary { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
     .lead-controls {
@@ -163,8 +164,6 @@
       setDoc,
       updateDoc,
       deleteDoc,
-      query,
-      orderBy,
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -173,57 +172,78 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-const DEFAULT_QUESTIONS = [
-  {
-    id: "project_type",
-    type: "single",
-    titleAr: "نوع العمل الفني",
-    titleEn: "Project Type",
-    options: [
-      { id: "short", labelAr: "فيلم قصير", labelEn: "Short Film", mafapMin: 35000, mafapMax: 90000, marketMin: 50000, marketMax: 130000 },
-      { id: "feature", labelAr: "فيلم طويل", labelEn: "Feature Film", mafapMin: 450000, mafapMax: 1200000, marketMin: 650000, marketMax: 1800000 },
-      { id: "series", labelAr: "مسلسل (باقة أساسية)", labelEn: "Series (Base)", mafapMin: 600000, mafapMax: 2000000, marketMin: 900000, marketMax: 3000000 },
-      { id: "commercial", labelAr: "إعلان / محتوى رقمي", labelEn: "Commercial / Digital", mafapMin: 40000, mafapMax: 180000, marketMin: 60000, marketMax: 260000 }
-    ]
-  },
-  {
-    id: "services",
-    type: "multi",
-    titleAr: "الخدمات المطلوبة (يمكن اختيار أكثر من خدمة)",
-    titleEn: "Required Services (Multi-select)",
-    options: [
-      { id: "script", labelAr: "تطوير ومعالجة / سيناريو", labelEn: "Script & Development", mafapMin: 10000, mafapMax: 35000, marketMin: 15000, marketMax: 55000 },
-      { id: "shooting", labelAr: "تصوير ومعدات وإضاءة", labelEn: "Camera & Lighting", mafapMin: 25000, mafapMax: 120000, marketMin: 40000, marketMax: 180000 },
-      { id: "post", labelAr: "مونتاج وتلوين وصوت 5.1", labelEn: "Edit, Grade & 5.1 Sound", mafapMin: 15000, mafapMax: 65000, marketMin: 25000, marketMax: 100000 },
-      { id: "dcp", labelAr: "تسليم ماستر / DCP", labelEn: "Master / DCP Delivery", mafapMin: 5000, mafapMax: 18000, marketMin: 8000, marketMax: 28000 }
-    ]
-  },
-  {
-    id: "locations",
-    type: "single",
-    titleAr: "المواقع وحجم التنفيذ",
-    titleEn: "Locations & Scale",
-    options: [
-      { id: "single_loc", labelAr: "موقع داخلي واحد", labelEn: "Single Interior", mafapMin: 5000, mafapMax: 15000, marketMin: 8000, marketMax: 25000 },
-      { id: "multi_loc", labelAr: "مواقع متعددة داخل القاهرة والجيزة", labelEn: "Multiple Cairo/Giza Sites", mafapMin: 15000, mafapMax: 55000, marketMin: 25000, marketMax: 85000 },
-      { id: "travel", labelAr: "تصوير خارجي / سفر", labelEn: "Exterior / Travel", mafapMin: 35000, mafapMax: 140000, marketMin: 55000, marketMax: 220000 }
-    ]
-  },
-  {
-    id: "cast",
-    type: "single",
-    titleAr: "مستوى التمثيل والمواهب",
-    titleEn: "Cast Tier",
-    options: [
-      { id: "new_faces", labelAr: "وجوه جديدة / ورش", labelEn: "New Faces / Workshops", mafapMin: 5000, mafapMax: 20000, marketMin: 8000, marketMax: 30000 },
-      { id: "pro_cast", labelAr: "ممثلون محترفون", labelEn: "Pro Actors", mafapMin: 25000, mafapMax: 120000, marketMin: 40000, marketMax: 180000 },
-      { id: "stars", labelAr: "نجوم صف أول", labelEn: "A-List Stars", mafapMin: 120000, mafapMax: 600000, marketMin: 180000, marketMax: 950000 }
-    ]
-  }
-];
-let questionsData = DEFAULT_QUESTIONS.map(q => ({ ...q, options: q.options.map(o => ({ ...o })) }));    let unsubLeads = null;
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "project_type",
+        type: "single",
+        titleAr: "نوع العمل الفني",
+        titleEn: "Project Type",
+        options: [
+          { id: "short", labelAr: "فيلم قصير", labelEn: "Short Film", mafapMin: 35000, mafapMax: 90000, marketMin: 50000, marketMax: 130000 },
+          { id: "feature", labelAr: "فيلم طويل", labelEn: "Feature Film", mafapMin: 450000, mafapMax: 1200000, marketMin: 650000, marketMax: 1800000 },
+          { id: "series", labelAr: "مسلسل (باقة أساسية)", labelEn: "Series (Base)", mafapMin: 600000, mafapMax: 2000000, marketMin: 900000, marketMax: 3000000 },
+          { id: "commercial", labelAr: "إعلان / محتوى رقمي", labelEn: "Commercial / Digital", mafapMin: 40000, mafapMax: 180000, marketMin: 60000, marketMax: 260000 }
+        ]
+      },
+      {
+        id: "services",
+        type: "multi",
+        titleAr: "الخدمات المطلوبة (يمكن اختيار أكثر من خدمة)",
+        titleEn: "Required Services (Multi-select)",
+        options: [
+          { id: "script", labelAr: "تطوير ومعالجة / سيناريو", labelEn: "Script & Development", mafapMin: 10000, mafapMax: 35000, marketMin: 15000, marketMax: 55000 },
+          { id: "shooting", labelAr: "تصوير ومعدات وإضاءة", labelEn: "Camera & Lighting", mafapMin: 25000, mafapMax: 120000, marketMin: 40000, marketMax: 180000 },
+          { id: "post", labelAr: "مونتاج وتلوين وصوت 5.1", labelEn: "Edit, Grade & 5.1 Sound", mafapMin: 15000, mafapMax: 65000, marketMin: 25000, marketMax: 100000 },
+          { id: "dcp", labelAr: "تسليم ماستر / DCP", labelEn: "Master / DCP Delivery", mafapMin: 5000, mafapMax: 18000, marketMin: 8000, marketMax: 28000 }
+        ]
+      },
+      {
+        id: "locations",
+        type: "single",
+        titleAr: "المواقع وحجم التنفيذ",
+        titleEn: "Locations & Scale",
+        options: [
+          { id: "single_loc", labelAr: "موقع داخلي واحد", labelEn: "Single Interior", mafapMin: 5000, mafapMax: 15000, marketMin: 8000, marketMax: 25000 },
+          { id: "multi_loc", labelAr: "مواقع متعددة داخل القاهرة والجيزة", labelEn: "Multiple Cairo/Giza Sites", mafapMin: 15000, mafapMax: 55000, marketMin: 25000, marketMax: 85000 },
+          { id: "travel", labelAr: "تصوير خارجي / سفر", labelEn: "Exterior / Travel", mafapMin: 35000, mafapMax: 140000, marketMin: 55000, marketMax: 220000 }
+        ]
+      },
+      {
+        id: "cast",
+        type: "single",
+        titleAr: "مستوى التمثيل والمواهب",
+        titleEn: "Cast Tier",
+        options: [
+          { id: "new_faces", labelAr: "وجوه جديدة / ورش", labelEn: "New Faces / Workshops", mafapMin: 5000, mafapMax: 20000, marketMin: 8000, marketMax: 30000 },
+          { id: "pro_cast", labelAr: "ممثلون محترفون", labelEn: "Pro Actors", mafapMin: 25000, mafapMax: 120000, marketMin: 40000, marketMax: 180000 },
+          { id: "stars", labelAr: "نجوم صف أول", labelEn: "A-List Stars", mafapMin: 120000, mafapMax: 600000, marketMin: 180000, marketMax: 950000 }
+        ]
+      }
+    ];
+    let questionsData = DEFAULT_QUESTIONS.map(q => ({ ...q, options: q.options.map(o => ({ ...o })) }));
+    let unsubLeads = null;
 
     function fmtEGP(n) { return Number(n || 0).toLocaleString("ar-EG") + " ج.م"; }
+
+    function toDateSafe(val) {
+      if (!val) return null;
+      if (typeof val.toDate === "function") return val.toDate();
+      if (typeof val.seconds === "number") return new Date(val.seconds * 1000);
+      const d = new Date(val);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatDateTime(val) {
+      const d = toDateSafe(val);
+      if (!d) return null;
+      return d.toLocaleString("ar-EG", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
 
     function switchTab(tab) {
       ["Leads", "Questions", "Backup"].forEach(name => {
@@ -233,16 +253,28 @@ let questionsData = DEFAULT_QUESTIONS.map(q => ({ ...q, options: q.options.map(o
     }
 
     function renderLeads(docs) {
-      document.getElementById("leadsCount").textContent = `${docs.length} طلب`;
+      const sorted = [...docs].sort((a, b) => {
+        const da = toDateSafe(a.data().createdAt) || toDateSafe(a.data().updatedAt) || new Date(0);
+        const dbDate = toDateSafe(b.data().createdAt) || toDateSafe(b.data().updatedAt) || new Date(0);
+        return dbDate - da;
+      });
+
+      document.getElementById("leadsCount").textContent = `${sorted.length} طلب`;
       const container = document.getElementById("leadsList");
-      if (!docs.length) {
+      if (!sorted.length) {
         container.innerHTML = `<p style="color:var(--muted);">لا توجد طلبات حتى الآن.</p>`;
         return;
       }
-      container.innerHTML = docs.map(d => {
+
+      container.innerHTML = sorted.map(d => {
         const x = d.data();
+        const createdText = formatDateTime(x.createdAt);
+        const waTimeText = formatDateTime(x.whatsappClickedAt);
+        const timeBadge = createdText
+          ? `<span class="badge time">دخول: ${createdText}</span>`
+          : `<span class="badge warn">سجل قديم (تاريخ غير مسجل)</span>`;
         const waBadge = x.whatsappClicked
-          ? `<span class="badge ok">ضغط واتساب ✅</span>`
+          ? `<span class="badge ok">ضغط واتساب ✅${waTimeText ? ` • ${waTimeText}` : ""}</span>`
           : `<span class="badge">لم يضغط واتساب</span>`;
         const contactBadge = x.contactedByAdmin
           ? `<span class="badge ok">تم التواصل ✅</span>`
@@ -257,6 +289,7 @@ let questionsData = DEFAULT_QUESTIONS.map(q => ({ ...q, options: q.options.map(o
               <div>
                 <strong>${x.clientName || "—"}</strong> • <span dir="ltr">${x.phone || "—"}</span>
                 <span class="badge">${loc}</span>
+                ${timeBadge}
                 ${waBadge}
                 ${contactBadge}
               </div>
@@ -468,8 +501,7 @@ let questionsData = DEFAULT_QUESTIONS.map(q => ({ ...q, options: q.options.map(o
       }
       renderQuestionsEditor();
 
-      const q = query(collection(db, "calculator_leads"), orderBy("createdAt", "desc"));
-      unsubLeads = onSnapshot(q, (snap) => renderLeads(snap.docs));
+      unsubLeads = onSnapshot(collection(db, "calculator_leads"), (snap) => renderLeads(snap.docs));
     });
   </script>
 </body>
