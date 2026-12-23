@@ -163,12 +163,19 @@
     </div>
   </div>
 
-  <!-- لو ملف firebase-config.js موجود في نفس المجلد هيشتغل تلقائي -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>  
-<script src="firebase-config.js"></script>
-  <script>
+  <script type="module">
+    import { firebaseConfig } from "./firebase-config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      addDoc,
+      updateDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
     const WHATSAPP_NUMBER = "201000000000"; // عدّل لرقم واتساب MAFAP بصيغة دولية بدون +
 
     const DEFAULT_QUESTIONS = [
@@ -220,18 +227,22 @@
       }
     ];
 
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     const LANG_KEY = "mafap_calc_lang";
     let lang = localStorage.getItem(LANG_KEY) || "ar";
     let questions = DEFAULT_QUESTIONS;
-    let step = 0; // 0 .. questions.length-1 = أسئلة، questions.length = بيانات العميل، +1 = النتيجة
-    let answers = {}; // { qId: [optId, ...] }
+    let step = 0;
+    let answers = {};
     let clientInfo = { name: "", phone: "" };
     let geoInfo = { city: "Unknown", country: "Unknown" };
     let savedLeadId = null;
-    let firestoreDb = null;
 
     function t(ar, en) { return lang === "ar" ? ar : en; }
-    function fmtEGP(n) { return Number(n || 0).toLocaleString(lang === "ar" ? "ar-EG" : "en-US") + (lang === "ar" ? " ج.م" : " EGP"); }
+    function fmtEGP(n) {
+      return Number(n || 0).toLocaleString(lang === "ar" ? "ar-EG" : "en-US") + (lang === "ar" ? " ج.م" : " EGP");
+    }
 
     function applyLang() {
       document.documentElement.lang = lang;
@@ -241,23 +252,11 @@
       render();
     }
 
-    function initFirebaseIfReady() {
-      try {
-        if (typeof db !== "undefined" && db && typeof db.collection === "function") {
-          firestoreDb = db;
-        } else if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
-          firestoreDb = firebase.firestore();
-        }
-      } catch (_) {}
-    }
-
     async function loadQuestions() {
-      initFirebaseIfReady();
-      if (!firestoreDb) return;
       try {
-        const doc = await firestoreDb.collection("calculator_config").doc("questions").get();
-        if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
-          questions = doc.data().items;
+        const snap = await getDoc(doc(db, "calculator_config", "questions"));
+        if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length) {
+          questions = snap.data().items;
         }
       } catch (_) {}
     }
@@ -318,31 +317,28 @@
       clientInfo = { name, phone };
       const totals = computeTotals();
 
-      initFirebaseIfReady();
-      if (firestoreDb) {
-        try {
-          const payload = {
-            clientName: name,
-            phone,
-            city: geoInfo.city,
-            country: geoInfo.country,
-            answers,
-            summary: totals.summary,
-            mafapMin: totals.mafapMin,
-            mafapMax: totals.mafapMax,
-            marketMin: totals.marketMin,
-            marketMax: totals.marketMax,
-            status: "new",
-            contactedByAdmin: false,
-            whatsappClicked: false,
-            adminNote: "",
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          };
-          const ref = await firestoreDb.collection("calculator_leads").add(payload);
-          savedLeadId = ref.id;
-        } catch (e) {
-          errEl.textContent = t("تم عرض التقدير، لكن تعذر الحفظ السحابي الآن.", "Estimate shown, but cloud save failed.");
-        }
+      try {
+        const payload = {
+          clientName: name,
+          phone,
+          city: geoInfo.city,
+          country: geoInfo.country,
+          answers,
+          summary: totals.summary,
+          mafapMin: totals.mafapMin,
+          mafapMax: totals.mafapMax,
+          marketMin: totals.marketMin,
+          marketMax: totals.marketMax,
+          status: "new",
+          contactedByAdmin: false,
+          whatsappClicked: false,
+          adminNote: "",
+          createdAt: serverTimestamp()
+        };
+        const ref = await addDoc(collection(db, "calculator_leads"), payload);
+        savedLeadId = ref.id;
+      } catch (_) {
+        errEl.textContent = t("تم عرض التقدير، لكن تعذر الحفظ السحابي الآن.", "Estimate shown, but cloud save failed.");
       }
       step = questions.length + 1;
       render();
@@ -350,11 +346,11 @@
 
     async function openWhatsApp() {
       const totals = computeTotals();
-      if (firestoreDb && savedLeadId) {
+      if (savedLeadId) {
         try {
-          await firestoreDb.collection("calculator_leads").doc(savedLeadId).update({
+          await updateDoc(doc(db, "calculator_leads", savedLeadId), {
             whatsappClicked: true,
-            whatsappClickedAt: firebase.firestore.FieldValue.serverTimestamp()
+            whatsappClickedAt: serverTimestamp()
           });
         } catch (_) {}
       }
@@ -368,7 +364,7 @@
     }
 
     function render() {
-      const app = document.getElementById("app");
+      const appEl = document.getElementById("app");
       const totalSteps = questions.length + 1;
       const pct = Math.min(100, Math.round((step / totalSteps) * 100));
       document.getElementById("progressBar").style.width = pct + "%";
@@ -376,7 +372,7 @@
       if (step < questions.length) {
         const q = questions[step];
         const selected = answers[q.id] || [];
-        app.innerHTML = `
+        appEl.innerHTML = `
           <div class="step-meta">${t("خطوة", "Step")} ${step + 1} / ${questions.length}</div>
           <h2>${t(q.titleAr, q.titleEn)}</h2>
           <div class="options">
@@ -391,7 +387,7 @@
             <button type="button" class="btn btn-gold" id="nextBtn" ${selected.length === 0 ? "disabled" : ""}>${t("التالي", "Next")}</button>
           </div>
         `;
-        app.querySelectorAll(".opt").forEach(btn => {
+        appEl.querySelectorAll(".opt").forEach(btn => {
           btn.addEventListener("click", () => toggleOption(q, btn.dataset.opt));
         });
         document.getElementById("prevBtn").onclick = () => { step--; render(); };
@@ -400,7 +396,7 @@
       }
 
       if (step === questions.length) {
-        app.innerHTML = `
+        appEl.innerHTML = `
           <div class="step-meta">${t("الخطوة الأخيرة", "Final Step")}</div>
           <h1>${t("أدخل بياناتك لعرض التقدير", "Enter Your Details for the Estimate")}</h1>
           <div class="form-grid">
@@ -425,7 +421,7 @@
       }
 
       const totals = computeTotals();
-      app.innerHTML = `
+      appEl.innerHTML = `
         <h1>${t("التكلفة التقديرية لمشروعك", "Estimated Production Cost")}</h1>
         <p class="note">${t("تقدير استرشادي مبني على اختياراتك الحالية وليس عرض سعر نهائياً ملزماً.", "Indicative range based on your selections, not a binding quote.")}</p>
         <div class="result-grid">

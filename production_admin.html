@@ -146,34 +146,35 @@
     </div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
-  <script>
-    let firestoreDb = null;
-    let firebaseAuth = null;
+  <script type="module">
+    import { firebaseConfig } from "./firebase-config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
     let questionsData = [];
     let unsubLeads = null;
-
-    function initFirebase() {
-      const err = document.getElementById("loginErr");
-      if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
-        firestoreDb = firebase.firestore();
-        firebaseAuth = firebase.auth();
-      } else if (typeof db !== "undefined" && typeof auth !== "undefined") {
-        firestoreDb = db;
-        firebaseAuth = auth;
-      }
-      if (!firebaseAuth && typeof firebase !== "undefined" && typeof firebase.auth === "function") {
-        try {
-          firebaseAuth = firebase.auth();
-          firestoreDb = firebase.firestore();
-        } catch (e) {
-          err.textContent = "Firebase init error: " + (e.code || e.message || e);
-        }
-      }
-    }
 
     function fmtEGP(n) { return Number(n || 0).toLocaleString("ar-EG") + " ج.م"; }
 
@@ -254,11 +255,11 @@
           const status = card.querySelector(".lead-status").value;
           const contactedByAdmin = card.querySelector(".lead-contacted").value === "true";
           const adminNote = card.querySelector(".lead-note").value.trim();
-          await firestoreDb.collection("calculator_leads").doc(id).update({
+          await updateDoc(doc(db, "calculator_leads", id), {
             status,
             contactedByAdmin,
             adminNote,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            updatedAt: serverTimestamp()
           });
           btn.textContent = "تم الحفظ ✓";
           setTimeout(() => (btn.textContent = "حفظ التعديل"), 1200);
@@ -268,7 +269,7 @@
       container.querySelectorAll(".del-lead").forEach(btn => {
         btn.addEventListener("click", async () => {
           if (!confirm("تأكيد حذف الطلب؟")) return;
-          await firestoreDb.collection("calculator_leads").doc(btn.dataset.id).delete();
+          await deleteDoc(doc(db, "calculator_leads", btn.dataset.id));
         });
       });
     }
@@ -280,50 +281,75 @@
           <div class="grid-2">
             <div>
               <label>عنوان السؤال (عربي)</label>
-              <input value="${q.titleAr || ""}" oninput="questionsData[${qi}].titleAr=this.value" />
+              <input value="${q.titleAr || ""}" data-qi="${qi}" data-field="titleAr" class="q-inp" />
             </div>
             <div>
               <label>Question Title (EN)</label>
-              <input value="${q.titleEn || ""}" oninput="questionsData[${qi}].titleEn=this.value" />
+              <input value="${q.titleEn || ""}" data-qi="${qi}" data-field="titleEn" class="q-inp" />
             </div>
             <div>
               <label>نوع الاختيار</label>
-              <select onchange="questionsData[${qi}].type=this.value">
+              <select data-qi="${qi}" class="q-type">
                 <option value="single" ${q.type === "single" ? "selected" : ""}>اختيار واحد</option>
                 <option value="multi" ${q.type === "multi" ? "selected" : ""}>اختيارات متعددة</option>
               </select>
             </div>
             <div style="display:flex; align-items:end; gap:8px;">
-              <button class="btn" onclick="addOption(${qi})">+ اختيار</button>
-              <button class="btn btn-danger" onclick="removeQuestion(${qi})">حذف السؤال</button>
+              <button class="btn add-opt" data-qi="${qi}">+ اختيار</button>
+              <button class="btn btn-danger del-q" data-qi="${qi}">حذف السؤال</button>
             </div>
           </div>
           ${(q.options || []).map((o, oi) => `
             <div class="opt-row">
-              <input placeholder="اختيار عربي" value="${o.labelAr || ""}" oninput="questionsData[${qi}].options[${oi}].labelAr=this.value" />
-              <input placeholder="Option EN" value="${o.labelEn || ""}" oninput="questionsData[${qi}].options[${oi}].labelEn=this.value" />
-              <input type="number" placeholder="MAFAP Min" value="${o.mafapMin || 0}" oninput="questionsData[${qi}].options[${oi}].mafapMin=Number(this.value)" />
-              <input type="number" placeholder="MAFAP Max" value="${o.mafapMax || 0}" oninput="questionsData[${qi}].options[${oi}].mafapMax=Number(this.value)" />
-              <input type="number" placeholder="Market Min" value="${o.marketMin || 0}" oninput="questionsData[${qi}].options[${oi}].marketMin=Number(this.value)" />
-              <input type="number" placeholder="Market Max" value="${o.marketMax || 0}" oninput="questionsData[${qi}].options[${oi}].marketMax=Number(this.value)" />
-              <button class="btn btn-danger" onclick="removeOption(${qi},${oi})">×</button>
+              <input placeholder="اختيار عربي" value="${o.labelAr || ""}" data-qi="${qi}" data-oi="${oi}" data-field="labelAr" class="o-inp" />
+              <input placeholder="Option EN" value="${o.labelEn || ""}" data-qi="${qi}" data-oi="${oi}" data-field="labelEn" class="o-inp" />
+              <input type="number" placeholder="MAFAP Min" value="${o.mafapMin || 0}" data-qi="${qi}" data-oi="${oi}" data-field="mafapMin" class="o-num" />
+              <input type="number" placeholder="MAFAP Max" value="${o.mafapMax || 0}" data-qi="${qi}" data-oi="${oi}" data-field="mafapMax" class="o-num" />
+              <input type="number" placeholder="Market Min" value="${o.marketMin || 0}" data-qi="${qi}" data-oi="${oi}" data-field="marketMin" class="o-num" />
+              <input type="number" placeholder="Market Max" value="${o.marketMax || 0}" data-qi="${qi}" data-oi="${oi}" data-field="marketMax" class="o-num" />
+              <button class="btn btn-danger del-o" data-qi="${qi}" data-oi="${oi}">×</button>
             </div>
           `).join("")}
         </div>
       `).join("");
-    }
 
-    window.addOption = (qi) => {
-      questionsData[qi].options = questionsData[qi].options || [];
-      questionsData[qi].options.push({
-        id: "opt_" + Date.now(),
-        labelAr: "اختيار جديد", labelEn: "New Option",
-        mafapMin: 0, mafapMax: 0, marketMin: 0, marketMax: 0
+      editor.querySelectorAll(".q-inp").forEach(el => {
+        el.oninput = () => { questionsData[el.dataset.qi][el.dataset.field] = el.value; };
       });
-      renderQuestionsEditor();
-    };
-    window.removeOption = (qi, oi) => { questionsData[qi].options.splice(oi, 1); renderQuestionsEditor(); };
-    window.removeQuestion = (qi) => { questionsData.splice(qi, 1); renderQuestionsEditor(); };
+      editor.querySelectorAll(".q-type").forEach(el => {
+        el.onchange = () => { questionsData[el.dataset.qi].type = el.value; };
+      });
+      editor.querySelectorAll(".o-inp").forEach(el => {
+        el.oninput = () => { questionsData[el.dataset.qi].options[el.dataset.oi][el.dataset.field] = el.value; };
+      });
+      editor.querySelectorAll(".o-num").forEach(el => {
+        el.oninput = () => { questionsData[el.dataset.qi].options[el.dataset.oi][el.dataset.field] = Number(el.value || 0); };
+      });
+      editor.querySelectorAll(".add-opt").forEach(el => {
+        el.onclick = () => {
+          const qi = Number(el.dataset.qi);
+          questionsData[qi].options = questionsData[qi].options || [];
+          questionsData[qi].options.push({
+            id: "opt_" + Date.now(),
+            labelAr: "اختيار جديد", labelEn: "New Option",
+            mafapMin: 0, mafapMax: 0, marketMin: 0, marketMax: 0
+          });
+          renderQuestionsEditor();
+        };
+      });
+      editor.querySelectorAll(".del-o").forEach(el => {
+        el.onclick = () => {
+          questionsData[el.dataset.qi].options.splice(Number(el.dataset.oi), 1);
+          renderQuestionsEditor();
+        };
+      });
+      editor.querySelectorAll(".del-q").forEach(el => {
+        el.onclick = () => {
+          questionsData.splice(Number(el.dataset.qi), 1);
+          renderQuestionsEditor();
+        };
+      });
+    }
 
     document.getElementById("addQuestionBtn").onclick = () => {
       questionsData.push({
@@ -336,9 +362,9 @@
     };
 
     document.getElementById("saveQuestionsBtn").onclick = async () => {
-      await firestoreDb.collection("calculator_config").doc("questions").set({
+      await setDoc(doc(db, "calculator_config", "questions"), {
         items: questionsData,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        updatedAt: serverTimestamp()
       });
       document.getElementById("qMsg").textContent = "تم حفظ ونشر الأسئلة والأسعار بنجاح ✓";
     };
@@ -356,7 +382,7 @@
         renderQuestionsEditor();
         switchTab("Questions");
         document.getElementById("qMsg").textContent = "تم الاستيراد إلى المحرر — اضغط حفظ ونشر لتطبيقها.";
-      } catch (e) {
+      } catch (_) {
         document.getElementById("jsonMsg").textContent = "JSON غير صالح.";
       }
     };
@@ -370,42 +396,34 @@
       const pass = document.getElementById("passInput").value;
       const err = document.getElementById("loginErr");
       err.textContent = "";
-      if (!firebaseAuth) {
-        err.textContent = "Firebase Auth is not initialized.";
-        return;
-      }
       try {
-        await firebaseAuth.signInWithEmailAndPassword(email, pass);
+        await signInWithEmailAndPassword(auth, email, pass);
       } catch (e) {
         err.textContent = (e.code || "auth-error") + ": " + (e.message || e);
       }
     };
 
-    document.getElementById("logoutBtn").onclick = () => firebaseAuth && firebaseAuth.signOut();
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
 
-    initFirebase();
-    if (firebaseAuth) {
-      firebaseAuth.onAuthStateChanged(async (user) => {
-        if (!user) {
-          if (unsubLeads) unsubLeads();
-          document.getElementById("loginView").classList.remove("hidden");
-          document.getElementById("dashView").classList.add("hidden");
-          return;
-        }
-        document.getElementById("loginView").classList.add("hidden");
-        document.getElementById("dashView").classList.remove("hidden");
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (unsubLeads) unsubLeads();
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("dashView").classList.add("hidden");
+        return;
+      }
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
 
-        const qDoc = await firestoreDb.collection("calculator_config").doc("questions").get();
-        if (qDoc.exists && Array.isArray(qDoc.data().items)) {
-          questionsData = qDoc.data().items;
-        }
-        renderQuestionsEditor();
+      const qSnap = await getDoc(doc(db, "calculator_config", "questions"));
+      if (qSnap.exists() && Array.isArray(qSnap.data().items)) {
+        questionsData = qSnap.data().items;
+      }
+      renderQuestionsEditor();
 
-        unsubLeads = firestoreDb.collection("calculator_leads")
-          .orderBy("createdAt", "desc")
-          .onSnapshot((snap) => renderLeads(snap.docs));
-      });
-    }
+      const q = query(collection(db, "calculator_leads"), orderBy("createdAt", "desc"));
+      unsubLeads = onSnapshot(q, (snap) => renderLeads(snap.docs));
+    });
   </script>
 </body>
 </html>
