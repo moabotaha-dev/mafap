@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAFAP — Casting Dossier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --ink: #f4f1ea;
+      --muted: #9e988e;
+      --gold: #c9a24d;
+      --line: rgba(244, 241, 234, 0.12);
+      --line-gold: rgba(201, 162, 77, 0.36);
+      --ok: #38b778;
+      --danger: #d9534f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(201, 162, 77, 0.09), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Cairo", "Inter", system-ui, sans-serif;
+      line-height: 1.65;
+      padding: 0 20px 96px;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+
+    .masthead {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 24px 0; border-bottom: 1px solid var(--line);
+    }
+    .wordmark {
+      letter-spacing: 0.28em; font-size: 13px; text-transform: uppercase;
+      color: var(--gold); font-weight: 700;
+    }
+    .lang-toggle {
+      background: transparent; color: var(--ink); border: 1px solid var(--line);
+      padding: 7px 14px; font-size: 12px; letter-spacing: 0.08em; cursor: pointer;
+    }
+    .lang-toggle:hover { border-color: var(--gold); color: var(--gold); }
+
+    .hero {
+      padding: 46px 0 34px; border-bottom: 1px solid var(--line);
+      display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end;
+    }
+    @media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding: 32px 0 24px; } }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: "Cormorant Garamond", "Cairo", serif;
+      font-weight: 500; font-size: clamp(32px, 5vw, 52px); line-height: 1.08;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 560px; }
+    .age-stamp {
+      border-inline-start: 2px solid var(--gold); padding: 4px 14px;
+      font-size: 12px; color: var(--gold); white-space: nowrap;
+    }
+
+    .section { padding: 34px 0; border-bottom: 1px solid var(--line); }
+    .section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 22px; }
+    .sec-num { font-family: "Cormorant Garamond", serif; font-size: 18px; color: var(--gold); font-style: italic; }
+    .sec-title { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; margin: 0; }
+
+    .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px; }
+    @media (max-width: 680px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .field label { display: block; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 8px; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 2px;
+      padding: 12px 14px; font-size: 14px; font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
+    .field textarea { min-height: 112px; resize: vertical; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 7px; }
+    .note-public { font-size: 12px; color: var(--gold); margin-top: 7px; }
+
+    .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+    .choice {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 11px 16px; border: 1px solid var(--line); background: var(--surface);
+      font-size: 13px; cursor: pointer; user-select: none;
+    }
+    .choice:has(input:checked) { border-color: var(--gold); background: rgba(201, 162, 77, 0.08); }
+    .choice input { accent-color: var(--gold); margin: 0; }
+
+    .framing-grid { display: grid; grid-template-columns: 1fr 210px; gap: 28px; align-items: start; }
+    @media (max-width: 720px) { .framing-grid { grid-template-columns: 1fr; } }
+    .frame-spec { background: var(--surface); border: 1px solid var(--line); padding: 14px; }
+    .frame-box {
+      aspect-ratio: 3 / 4; border: 1px solid var(--line-gold); position: relative;
+      background: linear-gradient(180deg, rgba(201,162,77,0.06), transparent 65%);
+      margin-bottom: 10px; overflow: hidden;
+    }
+    .frame-box::before {
+      content: "MCU"; position: absolute; top: 8px; inset-inline-end: 8px;
+      font-size: 10px; letter-spacing: 0.14em; color: var(--gold);
+    }
+    .silhouette-head {
+      position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
+      width: 38%; height: 34%; border-radius: 50%;
+      border: 1px solid rgba(244, 241, 234, 0.45);
+    }
+    .silhouette-chest {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 78%; height: 36%; border-radius: 48% 48% 0 0;
+      border: 1px solid rgba(244, 241, 234, 0.45); border-bottom: none;
+    }
+    .frame-caption { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    .main-preview {
+      margin-top: 14px; width: 170px; aspect-ratio: 3 / 4; object-fit: cover;
+      border: 1px solid var(--line-gold); display: none;
+    }
+    .gallery { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+    .gallery-item { position: relative; width: 104px; aspect-ratio: 3 / 4; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line); }
+    .gallery-item button {
+      position: absolute; top: 4px; inset-inline-end: 4px;
+      width: 22px; height: 22px; border: none; background: rgba(9,9,11,0.85);
+      color: var(--ink); cursor: pointer; font-size: 13px;
+    }
+
+    .alert-age {
+      margin-top: 10px; padding: 10px 12px;
+      border-inline-start: 2px solid var(--danger);
+      background: rgba(217, 83, 79, 0.08); color: #f3a6a4; font-size: 12px; display: none;
+    }
+
+    .submit-bar {
+      padding-top: 32px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .submit-btn {
+      background: var(--gold); color: #09090b; border: none;
+      padding: 14px 34px; font-size: 14px; font-weight: 700;
+      letter-spacing: 0.06em; cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .feedback { font-size: 13px; display: none; }
+    .feedback.ok { display: block; color: var(--ok); }
+    .feedback.err { display: block; color: #f3a6a4; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="masthead">
+      <div class="wordmark">MAFAP • CASTING</div>
+      <button class="lang-toggle" id="langBtn" type="button">EN</button>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1 id="tTitle">ملف التقديم للكاستنج</h1>
+        <p id="tLead">سجل بياناتك وصورك بدقة لمراجعتها ضمن اختبارات الأداء لدى مصطفى ابوطه للإنتاج الفني.</p>
+      </div>
+      <div class="age-stamp" id="ageStamp">المواليد المقبولة: —</div>
+    </section>
+
+    <form id="castingForm" novalidate>
+      <div class="section">
+        <div class="section-head">
+          <span class="sec-num">01</span>
+          <h2 class="sec-title" id="s1">الهوية والتواصل</h2>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="fullName" id="lName">الاسم الكامل أو اسم الشهرة *</label>
+            <input id="fullName" type="text" required />
+          </div>
+          <div class="field">
+            <label for="gender" id="lGender">النوع *</label>
+            <select id="gender" required>
+              <option value="" id="oGenDef">اختر</option>
+              <option value="male" id="oMale">ذكر</option>
+              <option value="female" id="oFemale">أنثى</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="phone" id="lPhone">رقم الموبايل / واتساب *</label>
+            <input id="phone" type="tel" dir="ltr" placeholder="+20 10..." required />
+            <div class="note" id="nPhone">يفضّل إدخال الرقم بكود الدولة للتواصل السريع.</div>
+          </div>
+          <div class="field">
+            <label for="birthYear" id="lBirth">سنة الميلاد *</label>
+            <input id="birthYear" type="number" min="1940" max="2026" placeholder="1998" required />
+            <div class="alert-age" id="ageAlert"></div>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="instagramUrl" id="lInsta">حساب إنستغرام *</label>
+            <input id="instagramUrl" type="url" placeholder="https://instagram.com/handle" required />
+            <div class="note-public" id="nInsta">يجب أن يكون الحساب عاماً (Public) ليتمكن فريق الكاستنج من الاطلاع عليه.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="sec-num">02</span>
+          <h2 class="sec-title" id="s2">الخبرة والروابط</h2>
+        </div>
+        <div class="row-2" style="margin-bottom:22px;">
+          <div class="field">
+            <label for="showreelUrl" id="lReel">رابط الشوريل (Showreel)</label>
+            <input id="showreelUrl" type="url" placeholder="https://vimeo.com/..." />
+            <div class="note" id="nReel">رابط فقط — لا يُسمح برفع ملفات فيديو.</div>
+          </div>
+          <div class="field">
+            <label for="websiteUrl" id="lSite">الموقع الشخصي (اختياري)</label>
+            <input id="websiteUrl" type="url" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="field">
+          <label for="bio" id="lBio">نبذة عن الخبرة والأعمال السابقة *</label>
+          <textarea id="bio" required></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="sec-num">03</span>
+          <h2 class="sec-title" id="s3">الحدود الفنية والتحفظات</h2>
+        </div>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="boundaryMode" value="open" checked />
+            <span id="rOpen">منفتح على جميع الأدوار والمشاهد الاحترافية</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="boundaryMode" value="limited" />
+            <span id="rLimited">لديّ تحفظات أو حدود معينة</span>
+          </label>
+        </div>
+        <div class="field hidden" id="boundaryWrap" style="margin-top:16px;">
+          <label for="boundaryNotes" id="lBoundNote">تفاصيل التحفظات (اختياري)</label>
+          <textarea id="boundaryNotes" style="min-height:84px;"></textarea>
+          <div class="note" id="nBoundNote">غير إجباري — يمكنك تركه فارغاً أو ذكر حدودك باختصار.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="sec-num">04</span>
+          <h2 class="sec-title" id="s4">الصور الفوتوغرافية</h2>
+        </div>
+        <div class="framing-grid" style="margin-bottom:24px;">
+          <div class="field">
+            <label for="mainPhotoInput" id="lMain">الصورة الأساسية — Medium Close-Up *</label>
+            <input id="mainPhotoInput" type="file" accept="image/*" required />
+            <div class="note" id="nMain">إضاءة نظيفة، ملامح واضحة، وبدون فلاتر تجميل ثقيلة.</div>
+            <img id="mainPreview" class="main-preview" alt="Preview" />
+          </div>
+          <div class="frame-spec">
+            <div class="frame-box">
+              <div class="silhouette-head"></div>
+              <div class="silhouette-chest"></div>
+            </div>
+            <div class="frame-caption" id="fCaption">
+              <strong style="color:var(--ink);">كادر مرجعي:</strong> من منتصف الصدر حتى أعلى الرأس.
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="extraPhotosInput" id="lExtra">صور إضافية (اختياري — حتى 5 صور)</label>
+          <input id="extraPhotosInput" type="file" accept="image/*" multiple />
+          <div class="gallery" id="gallery"></div>
+        </div>
+      </div>
+
+      <div class="submit-bar">
+        <div class="feedback" id="feedback"></div>
+        <button class="submit-btn" id="submitBtn" type="submit">إرسال الملف</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module">
+    import { firebaseConfig } from "./firebase-config.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const IMGBB_API_KEY = "cc5991a47657dc94e72c565a7714c698";
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const COPY = {
+      ar: {
+        lang: "EN", title: "ملف التقديم للكاستنج",
+        lead: "سجل بياناتك وصورك بدقة لمراجعتها ضمن اختبارات الأداء لدى مصطفى ابوطه للإنتاج الفني.",
+        s1: "الهوية والتواصل", name: "الاسم الكامل أو اسم الشهرة *", gender: "النوع *",
+        genDef: "اختر", male: "ذكر", female: "أنثى",
+        phone: "رقم الموبايل / واتساب *", nPhone: "يفضّل إدخال الرقم بكود الدولة للتواصل السريع.",
+        birth: "سنة الميلاد *",
+        insta: "حساب إنستغرام *", nInsta: "يجب أن يكون الحساب عاماً (Public) ليتمكن فريق الكاستنج من الاطلاع عليه.",
+        s2: "الخبرة والروابط", reel: "رابط الشوريل (Showreel)", nReel: "رابط فقط — لا يُسمح برفع ملفات فيديو.",
+        site: "الموقع الشخصي (اختياري)", bio: "نبذة عن الخبرة والأعمال السابقة *",
+        s3: "الحدود الفنية والتحفظات", open: "منفتح على جميع الأدوار والمشاهد الاحترافية",
+        limited: "لديّ تحفظات أو حدود معينة", bNote: "تفاصيل التحفظات (اختياري)",
+        nBNote: "غير إجباري — يمكنك تركه فارغاً أو ذكر حدودك باختصار.",
+        s4: "الصور الفوتوغرافية", main: "الصورة الأساسية — Medium Close-Up *",
+        nMain: "إضاءة نظيفة، ملامح واضحة، وبدون فلاتر تجميل ثقيلة.",
+        fCap: '<strong style="color:var(--ink);">كادر مرجعي:</strong> من منتصف الصدر حتى أعلى الرأس.',
+        extra: "صور إضافية (اختياري — حتى 5 صور)", submit: "إرسال الملف", sending: "جاري الرفع...",
+        ageStamp: (a, b) => `المواليد المقبولة: ${a} — ${b}`,
+        ageErr: (a, b) => `التقديم متاح لمواليد ${a} إلى ${b} فقط. تم إيقاف الإرسال.`,
+        reqErr: "يرجى استكمال الحقول المطلوبة ورقم الموبايل والصورة الأساسية وحساب إنستغرام عام.",
+        done: "تم استلام ملفك بنجاح.", fail: "تعذر الإرسال، حاول مرة أخرى."
+      },
+      en: {
+        lang: "AR", title: "Casting Dossier",
+        lead: "Submit your profile and frame-accurate photography for review by Mostafa Abotaha for Artistic Production.",
+        s1: "Identity & Contact", name: "Full or Stage Name *", gender: "Gender *",
+        genDef: "Select", male: "Male", female: "Female",
+        phone: "Mobile / WhatsApp Number *", nPhone: "Include country code for faster coordination.",
+        birth: "Birth Year *",
+        insta: "Instagram Profile *", nInsta: "Your account must be Public so the casting team can review it.",
+        s2: "Credits & Links", reel: "Showreel Link", nReel: "Link only — direct video uploads are disabled.",
+        site: "Personal Website (Optional)", bio: "Bio & Previous Credits *",
+        s3: "Boundaries & Preferences", open: "Open to all professional roles and scenes",
+        limited: "Specific boundaries or preferences", bNote: "Boundary Notes (Optional)",
+        nBNote: "Optional — leave blank or note your boundaries briefly.",
+        s4: "Photography", main: "Primary Photo — Medium Close-Up *",
+        nMain: "Clean lighting, clear features, minimal retouching.",
+        fCap: '<strong style="color:var(--ink);">Reference:</strong> Mid-chest to top of head.',
+        extra: "Additional Photos (Optional — up to 5)", submit: "Submit Dossier", sending: "Uploading...",
+        ageStamp: (a, b) => `Eligible Years: ${a} — ${b}`,
+        ageErr: (a, b) => `Open for birth years ${a} to ${b} only. Submission locked.`,
+        reqErr: "Complete all required fields, mobile number, primary photo, and public Instagram URL.",
+        done: "Dossier submitted.", fail: "Submission failed. Try again."
+      }
+    };
+
+    let lang = localStorage.getItem("mafap_casting_lang") === "en" ? "en" : "ar";
+    let ageRules = { fromYear: 1975, toYear: 2012 };
+    let mainFile = null;
+    let extraFiles = [];
+
+    function paintLang() {
+      const c = COPY[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      const set = (id, v) => (document.getElementById(id).textContent = v);
+      set("langBtn", c.lang); set("tTitle", c.title); set("tLead", c.lead);
+      set("s1", c.s1); set("lName", c.name); set("lGender", c.gender);
+      set("oGenDef", c.genDef); set("oMale", c.male); set("oFemale", c.female);
+      set("lPhone", c.phone); set("nPhone", c.nPhone);
+      set("lBirth", c.birth); set("lInsta", c.insta); set("nInsta", c.nInsta);
+      set("s2", c.s2); set("lReel", c.reel); set("nReel", c.nReel);
+      set("lSite", c.site); set("lBio", c.bio); set("s3", c.s3);
+      set("rOpen", c.open); set("rLimited", c.limited); set("lBoundNote", c.bNote);
+      set("nBNote", c.nBNote); set("s4", c.s4); set("lMain", c.main);
+      set("nMain", c.nMain); set("lExtra", c.extra); set("submitBtn", c.submit);
+      document.getElementById("fCaption").innerHTML = c.fCap;
+      checkAge();
+    }
+
+    function checkAge() {
+      const c = COPY[lang];
+      document.getElementById("ageStamp").textContent = c.ageStamp(ageRules.fromYear, ageRules.toYear);
+      const yr = Number(document.getElementById("birthYear").value);
+      const alertEl = document.getElementById("ageAlert");
+      const btn = document.getElementById("submitBtn");
+      if (!yr) { alertEl.style.display = "none"; btn.disabled = false; return true; }
+      const ok = yr >= ageRules.fromYear && yr <= ageRules.toYear;
+      alertEl.textContent = ok ? "" : c.ageErr(ageRules.fromYear, ageRules.toYear);
+      alertEl.style.display = ok ? "none" : "block";
+      btn.disabled = !ok;
+      return ok;
+    }
+
+    async function compress(file, maxDim = 1200, q = 0.82) {
+      const bmp = await createImageBitmap(file);
+      let { width, height } = bmp;
+      if (Math.max(width, height) > maxDim) {
+        const s = maxDim / Math.max(width, height);
+        width = Math.round(width * s); height = Math.round(height * s);
+      }
+      const cv = document.createElement("canvas");
+      cv.width = width; cv.height = height;
+      cv.getContext("2d").drawImage(bmp, 0, 0, width, height);
+      return (await new Promise(r => cv.toBlob(r, "image/jpeg", q))) || file;
+    }
+
+    async function uploadImgBB(file) {
+      const blob = await compress(file);
+      const fd = new FormData();
+      fd.append("image", blob, "frame.jpg");
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data?.success || !data?.data?.url) throw new Error(data?.error?.message || "Upload error");
+      return data.data.url;
+    }
+
+    function paintGallery() {
+      const wrap = document.getElementById("gallery");
+      wrap.innerHTML = "";
+      extraFiles.forEach((f, i) => {
+        const div = document.createElement("div");
+        div.className = "gallery-item";
+        div.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="" /><button type="button">×</button>`;
+        div.querySelector("button").onclick = () => { extraFiles.splice(i, 1); paintGallery(); };
+        wrap.appendChild(div);
+      });
+    }
+
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "ar" ? "en" : "ar";
+      localStorage.setItem("mafap_casting_lang", lang);
+      paintLang();
+    };
+    document.getElementById("birthYear").addEventListener("input", checkAge);
+    document.querySelectorAll('input[name="boundaryMode"]').forEach(r => {
+      r.onchange = () => {
+        const lim = document.querySelector('input[name="boundaryMode"]:checked').value === "limited";
+        document.getElementById("boundaryWrap").classList.toggle("hidden", !lim);
+      };
+    });
+    document.getElementById("mainPhotoInput").onchange = (e) => {
+      mainFile = e.target.files?.[0] || null;
+      const img = document.getElementById("mainPreview");
+      if (mainFile) { img.src = URL.createObjectURL(mainFile); img.style.display = "block"; }
+      else img.style.display = "none";
+    };
+    document.getElementById("extraPhotosInput").onchange = (e) => {
+      extraFiles = [...extraFiles, ...(e.target.files || [])].slice(0, 5);
+      e.target.value = "";
+      paintGallery();
+    };
+
+    document.getElementById("castingForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const c = COPY[lang];
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback"; fb.style.display = "none";
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const gender = document.getElementById("gender").value;
+      const phone = document.getElementById("phone").value.trim();
+      const birthYear = Number(document.getElementById("birthYear").value);
+      const instagramUrl = document.getElementById("instagramUrl").value.trim();
+      const showreelUrl = document.getElementById("showreelUrl").value.trim();
+      const websiteUrl = document.getElementById("websiteUrl").value.trim();
+      const bio = document.getElementById("bio").value.trim();
+      const boundaryMode = document.querySelector('input[name="boundaryMode"]:checked').value;
+      const boundaryNotes = boundaryMode === "limited" ? document.getElementById("boundaryNotes").value.trim() : "";
+
+      if (!fullName || !gender || !phone || !birthYear || !instagramUrl || !bio || !mainFile || !checkAge()) {
+        fb.textContent = c.reqErr; fb.className = "feedback err"; return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true; btn.textContent = c.sending;
+
+      try {
+        const mainPhotoUrl = await uploadImgBB(mainFile);
+        const extraPhotoUrls = [];
+        for (const f of extraFiles) extraPhotoUrls.push(await uploadImgBB(f));
+
+        await addDoc(collection(db, "casting_submissions"), {
+          fullName, gender, phone, birthYear, instagramUrl, showreelUrl, websiteUrl,
+          bio, boundaryMode, boundaryNotes, mainPhotoUrl, extraPhotoUrls,
+          status: "new", adminNote: "", submittedLang: lang, createdAt: serverTimestamp()
+        });
+
+        e.target.reset(); mainFile = null; extraFiles = []; paintGallery();
+        document.getElementById("mainPreview").style.display = "none";
+        document.getElementById("boundaryWrap").classList.add("hidden");
+        fb.textContent = c.done; fb.className = "feedback ok";
+      } catch (err) {
+        fb.textContent = `${c.fail} (${err.message || err})`; fb.className = "feedback err";
+      } finally {
+        btn.disabled = false; btn.textContent = c.submit; checkAge();
+      }
+    };
+
+    (async () => {
+      try {
+        const s = await getDoc(doc(db, "casting_config", "age_rules"));
+        if (s.exists()) {
+          if (typeof s.data().fromYear === "number") ageRules.fromYear = s.data().fromYear;
+          if (typeof s.data().toYear === "number") ageRules.toYear = s.data().toYear;
+        }
+      } catch (_) {}
+      paintLang();
+    })();
+  </script>
+</body>
+</html>
