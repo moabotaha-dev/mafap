@@ -13,10 +13,10 @@
     :root { --bg:#06070a; --surface:#0e121c; --surface-2:#161c2b; --ink:#f5f2eb; --muted:#9ea4b2; --gold:#d4af6a; --line:rgba(245,242,235,.12); }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Cairo", system-ui, sans-serif; }
-    a { color: var(--gold); }
+    a { color: var(--gold); word-break: break-all; }
     .wrap { max-width: 1220px; margin: 28px auto 72px; padding: 0 18px; display: grid; gap: 22px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
-    .btn { padding: 9px 15px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 9px 15px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer; font-size: 13px; }
     .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
     .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 
@@ -36,7 +36,7 @@
       display: flex; align-items: center; justify-content: center; padding: 18px;
     }
     .modal {
-      width: 100%; max-width: 920px; max-height: 90vh; overflow: auto;
+      width: 100%; max-width: 940px; max-height: 90vh; overflow: auto;
       background: var(--surface); border: 1px solid rgba(212,175,106,.4); border-radius: 12px; padding: 24px; display: grid; gap: 16px;
     }
     .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
@@ -160,10 +160,10 @@
         ["فيسبوك", item.facebook || "—"],
         ["النوع", item.genre || "—"],
         ["بلدان التصوير", (item.filmingCountries || []).join(", ") || "—"],
+        ["رابط الفيلم الكامل", item.filmUrl ? `<a href="${item.filmUrl}" target="_blank" rel="noopener">${item.filmUrl}</a>` : "—"],
         ["رابط التريلر", item.trailerUrl ? `<a href="${item.trailerUrl}" target="_blank" rel="noopener">${item.trailerUrl}</a>` : "—"],
         ["باسورد الفيلم", item.filmPassword || "—"],
-        ["ملف الترجمة", item.subtitleFileName || "لم يُرفق"],
-        ["ترجمة مدمجة Burned-in", item.englishSubtitlesBurnedIn === null ? "مرفق ملف" : (item.englishSubtitlesBurnedIn ? "نعم" : "لا")],
+        ["ترجمة مدمجة Burned-in", item.englishSubtitlesBurnedIn ? "نعم" : "لا — يجب تضمين ملف الترجمة الإنجليزية ضمن رابط الفيلم"],
         ["الرسوم", `${item.feeEgp || 200} EGP`],
         ["مدة ≤ 30 دقيقة", item.under30MinConfirmed ? "نعم" : "لا"],
         ["الحالة", item.status || "pending"]

@@ -130,27 +130,7 @@
 
       <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold);" id="formHeading">استمارة تقديم الفيلم — النسخة الأولى</h2>
 
-      <!-- Contact Info -->
-      <div class="grid-2">
-        <label>
-          <span><span id="lblPhone">رقم الموبايل / واتساب</span><span class="req">*</span></span>
-          <input type="tel" id="contactPhone" dir="ltr" required />
-        </label>
-        <label>
-          <span><span id="lblEmail">البريد الإلكتروني</span><span class="req">*</span></span>
-          <input type="email" id="contactEmail" dir="ltr" required />
-        </label>
-        <label>
-          <span><span id="lblInstagram">حساب إنستجرام</span><span class="req">*</span></span>
-          <input type="text" id="contactInstagram" dir="ltr" placeholder="@username or URL" required />
-        </label>
-        <label>
-          <span id="lblFacebook">حساب فيسبوك (اختياري)</span>
-          <input type="text" id="contactFacebook" dir="ltr" placeholder="https://facebook.com/..." />
-        </label>
-      </div>
-
-      <!-- Submitter & Film Basics -->
+      <!-- Submitter & Contact Info (Submitter Name First) -->
       <div class="grid-2">
         <label>
           <span><span id="lblSubmitterName">اسم مقدم الفيلم</span><span class="req">*</span></span>
@@ -170,6 +150,26 @@
           <span><span id="lblRoleOther">اذكر صفتك بالعمل</span><span class="req">*</span></span>
           <input type="text" id="roleOtherText" />
         </label>
+        <label>
+          <span><span id="lblPhone">رقم الموبايل / واتساب</span><span class="req">*</span></span>
+          <input type="tel" id="contactPhone" dir="ltr" required />
+        </label>
+        <label>
+          <span><span id="lblEmail">البريد الإلكتروني</span><span class="req">*</span></span>
+          <input type="email" id="contactEmail" dir="ltr" required />
+        </label>
+        <label>
+          <span><span id="lblInstagram">حساب إنستجرام</span><span class="req">*</span></span>
+          <input type="text" id="contactInstagram" dir="ltr" placeholder="@username or URL" required />
+        </label>
+        <label>
+          <span id="lblFacebook">حساب فيسبوك (اختياري)</span>
+          <input type="text" id="contactFacebook" dir="ltr" placeholder="https://facebook.com/..." />
+        </label>
+      </div>
+
+      <!-- Film Basics -->
+      <div class="grid-2">
         <label>
           <span><span id="lblTitleEn">اسم الفيلم باللغة الإنجليزية</span><span class="req">*</span></span>
           <input type="text" id="filmTitleEn" dir="ltr" required />
@@ -273,10 +273,10 @@
         </label>
       </div>
 
-      <!-- Cast AR & EN -->
+      <!-- Cast AR & EN (At least 1 required) -->
       <div class="sub-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <strong id="lblCastTitle">كاست الفيلم (عربي + إنجليزي مطلوب للأسماء والشخصيات)</strong>
+          <span><strong id="lblCastTitle">كاست الفيلم (إجباري ممثل واحد على الأقل — عربي + إنجليزي للأسماء والشخصيات)</strong><span class="req">*</span></span>
           <button class="btn btn-sm" id="addCastBtn" type="button">+ إضافة ممثل</button>
         </div>
         <div id="castContainer" style="display:grid;gap:12px;"></div>
@@ -339,11 +339,11 @@
         brand: "KOFF • النسخة الأولى", backBtn: "صفحة المهرجان",
         egyptNotice: 'تنبيه: هذه الصفحة مخصصة <strong>للمقيمين في مصر فقط</strong>. إذا لم تكن مقيمًا في مصر، يُرجى التوجه لتقديم فيلمك عبر <a href="https://filmfreeway.com/KemetOnlineFilmFestival" target="_blank" rel="noopener">صفحة المهرجان على FilmFreeway</a>.',
         formHeading: "استمارة تقديم الفيلم — النسخة الأولى",
-        lblPhone: "رقم الموبايل / واتساب", lblEmail: "البريد الإلكتروني",
-        lblInstagram: "حساب إنستجرام", lblFacebook: "حساب فيسبوك (اختياري)",
         lblSubmitterName: "اسم مقدم الفيلم", lblRole: "صفته بالعمل",
         optRoleEmpty: "اختر الصفة...", optRoleDir: "مخرج العمل", optRoleProd: "المنتج", optRoleDist: "موزع", optRoleOther: "أخرى",
-        lblRoleOther: "اذكر صفتك بالعمل", lblTitleEn: "اسم الفيلم باللغة الإنجليزية", lblTitleOrig: "اسم الفيلم الأصلي (إن وجد)",
+        lblRoleOther: "اذكر صفتك بالعمل", lblPhone: "رقم الموبايل / واتساب", lblEmail: "البريد الإلكتروني",
+        lblInstagram: "حساب إنستجرام", lblFacebook: "حساب فيسبوك (اختياري)",
+        lblTitleEn: "اسم الفيلم باللغة الإنجليزية", lblTitleOrig: "اسم الفيلم الأصلي (إن وجد)",
         lblDirectorAr: "اسم المخرج (بالعربية)", lblDirectorEn: "اسم المخرج (بالإنجليزية)",
         lblGenre: "نوع الفيلم (الأفلام القصيرة فقط)", optGenreEmpty: "اختر نوع الفيلم...",
         gDrama: "دراما", gFantasy: "فانتازيا", gRomance: "رومانسي", gComedy: "كوميدي", gAnimation: "أنيميشن",
@@ -356,7 +356,7 @@
         lblPassword: "باسورد أكسس الفيلم (إن وجد)",
         lblBurnedQ: "هل الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم نفسه؟",
         optBurnEmpty: "اختر إجابة...", optBurnYes: "نعم", optBurnNo: "لا",
-        lblCastTitle: "كاست الفيلم (عربي + إنجليزي مطلوب للأسماء والشخصيات)", addCastBtn: "+ إضافة ممثل",
+        lblCastTitle: "كاست الفيلم (إجباري ممثل واحد على الأقل — عربي + إنجليزي للأسماء والشخصيات)", addCastBtn: "+ إضافة ممثل",
         castMemberLabel: "عضو كاست", removeBtn: "حذف",
         phActorAr: "اسم الممثل/الممثلة (عربي)", phActorEn: "Actor / Actress Name (EN)",
         phCharAr: "اسم الشخصية (عربي)", phCharEn: "Character Name (EN)",
@@ -373,7 +373,7 @@
         saving: "جاري حفظ الطلب...",
         errRequired: "يُرجى استكمال جميع الحقول المطلوبة.",
         errStills: "يُرجى إرفاق 3 صور Stills على الأقل.",
-        errCast: "يجب إدخال اسم الممثل واسم الشخصية بالعربي والإنجليزي لكل عضو كاست.",
+        errCast: "يجب إدخال ممثل واحد على الأقل مع اسم الممثل واسم الشخصية بالعربي والإنجليزي.",
         errDuration: "يجب تأكيد أن الفيلم قصير ولا يتجاوز 30 دقيقة شاملًا التترات."
       },
       en: {
@@ -382,11 +382,11 @@
         brand: "KOFF • First Edition", backBtn: "Festival Page",
         egyptNotice: 'Notice: This page is for <strong>residents of Egypt only</strong>. If you do not reside in Egypt, please submit via <a href="https://filmfreeway.com/KemetOnlineFilmFestival" target="_blank" rel="noopener">FilmFreeway</a>.',
         formHeading: "Film Submission Form — First Edition",
-        lblPhone: "Mobile / WhatsApp Number", lblEmail: "Email Address",
-        lblInstagram: "Instagram Handle / URL", lblFacebook: "Facebook Profile (Optional)",
         lblSubmitterName: "Submitter Name", lblRole: "Role in the Film",
         optRoleEmpty: "Select role...", optRoleDir: "Director", optRoleProd: "Producer", optRoleDist: "Distributor", optRoleOther: "Other",
-        lblRoleOther: "Specify Your Role", lblTitleEn: "Film Title (English)", lblTitleOrig: "Original Film Title (if any)",
+        lblRoleOther: "Specify Your Role", lblPhone: "Mobile / WhatsApp Number", lblEmail: "Email Address",
+        lblInstagram: "Instagram Handle / URL", lblFacebook: "Facebook Profile (Optional)",
+        lblTitleEn: "Film Title (English)", lblTitleOrig: "Original Film Title (if any)",
         lblDirectorAr: "Director Name (Arabic)", lblDirectorEn: "Director Name (English)",
         lblGenre: "Film Genre (Short Films Only)", optGenreEmpty: "Select genre...",
         gDrama: "Drama", gFantasy: "Fantasy", gRomance: "Romance", gComedy: "Comedy", gAnimation: "Animation",
@@ -399,7 +399,7 @@
         lblPassword: "Film Access Password (if any)",
         lblBurnedQ: "Are English subtitles burned into the film itself?",
         optBurnEmpty: "Select answer...", optBurnYes: "Yes", optBurnNo: "No",
-        lblCastTitle: "Film Cast (Arabic & English required for names & characters)", addCastBtn: "+ Add Cast Member",
+        lblCastTitle: "Film Cast (At least 1 cast member required — Arabic & English for names & characters)", addCastBtn: "+ Add Cast Member",
         castMemberLabel: "Cast Member", removeBtn: "Remove",
         phActorAr: "Actor/Actress Name (AR)", phActorEn: "Actor / Actress Name (EN)",
         phCharAr: "Character Name (AR)", phCharEn: "Character Name (EN)",
@@ -416,7 +416,7 @@
         saving: "Saving submission...",
         errRequired: "Please complete all required fields.",
         errStills: "Please upload at least 3 still images.",
-        errCast: "Actor and character names in both Arabic and English are required for each cast member.",
+        errCast: "At least 1 cast member with Arabic and English actor & character names is required.",
         errDuration: "You must confirm that the film is 30 minutes or less including credits."
       }
     };
@@ -438,6 +438,17 @@
       return json.data.url;
     }
 
+    function refreshCastControls() {
+      const rows = Array.from(document.querySelectorAll(".cast-card"));
+      const t = I18N[lang];
+      rows.forEach((box, i) => {
+        const headSpan = box.querySelector(".cast-head span");
+        if (headSpan) headSpan.textContent = `${t.castMemberLabel} #${i + 1}`;
+        const delBtn = box.querySelector(".remove-cast");
+        if (delBtn) delBtn.classList.toggle("hidden", rows.length <= 1);
+      });
+    }
+
     function addCastRow() {
       const t = I18N[lang];
       const idx = $("castContainer").children.length + 1;
@@ -455,8 +466,14 @@
           <input type="text" class="cast-char-en" dir="ltr" placeholder="${t.phCharEn}" required />
         </div>
       `;
-      box.querySelector(".remove-cast").onclick = () => box.remove();
+      box.querySelector(".remove-cast").onclick = () => {
+        if ($("castContainer").children.length > 1) {
+          box.remove();
+          refreshCastControls();
+        }
+      };
       $("castContainer").appendChild(box);
+      refreshCastControls();
     }
 
     function applyLang() {
@@ -475,6 +492,8 @@
       document.querySelectorAll(".cast-actor-en").forEach(i => i.placeholder = t.phActorEn);
       document.querySelectorAll(".cast-char-ar").forEach(i => i.placeholder = t.phCharAr);
       document.querySelectorAll(".cast-char-en").forEach(i => i.placeholder = t.phCharEn);
+      document.querySelectorAll(".remove-cast").forEach(b => b.textContent = t.removeBtn);
+      refreshCastControls();
     }
 
     $("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
@@ -506,9 +525,9 @@
       const receiptFile = $("receiptFile").files[0];
       const burnedVal = $("burnedSubAnswer").value;
 
-      if (!$("contactPhone").value.trim() || !$("contactEmail").value.trim() || !$("contactInstagram").value.trim() ||
-          !$("submitterName").value.trim() || !$("submitterRole").value || !$("filmTitleEn").value.trim() ||
-          !$("directorNameAr").value.trim() || !$("directorNameEn").value.trim() ||
+      if (!$("submitterName").value.trim() || !$("submitterRole").value ||
+          !$("contactPhone").value.trim() || !$("contactEmail").value.trim() || !$("contactInstagram").value.trim() ||
+          !$("filmTitleEn").value.trim() || !$("directorNameAr").value.trim() || !$("directorNameEn").value.trim() ||
           !$("filmGenre").value || !$("filmUrl").value.trim() || !burnedVal ||
           countries.length === 0 || !posterFile || !receiptFile) {
         $("formError").textContent = t.errRequired;
@@ -524,7 +543,7 @@
       }
 
       const castRows = Array.from(document.querySelectorAll(".cast-card"));
-      if (castRows.length === 0) {
+      if (castRows.length < 1) {
         $("formError").textContent = t.errCast;
         return;
       }
@@ -560,13 +579,13 @@
         $("progressMsg").textContent = t.saving;
 
         const payload = {
+          submitterName: $("submitterName").value.trim(),
+          role: $("submitterRole").value,
+          roleOther: $("submitterRole").value === "other" ? $("roleOtherText").value.trim() : "",
           phone: $("contactPhone").value.trim(),
           email: $("contactEmail").value.trim(),
           instagram: $("contactInstagram").value.trim(),
           facebook: $("contactFacebook").value.trim(),
-          submitterName: $("submitterName").value.trim(),
-          role: $("submitterRole").value,
-          roleOther: $("submitterRole").value === "other" ? $("roleOtherText").value.trim() : "",
           filmTitle: $("filmTitleEn").value.trim(),
           originalTitle: $("filmTitleOrig").value.trim(),
           directorName: $("directorNameAr").value.trim(),
