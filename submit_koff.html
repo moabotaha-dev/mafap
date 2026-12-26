@@ -242,13 +242,13 @@
         </label>
       </div>
 
-      <!-- Trailer / Screening Link + Password + Subtitle Note -->
+      <!-- Film Link + Password + Separate Trailer Link + Subtitles Note -->
       <div class="sub-box">
         <div class="grid-2">
           <label>
-            <span id="lblTrailer">لينك/رابط الفيلم أو التريلر (إن وجد)</span>
-            <input type="url" id="trailerUrl" dir="ltr" placeholder="https://" />
-            <span class="hint" id="trailerSubHint">
+            <span><span id="lblFilmUrl">لينك/رابط الفيلم الكامل للمشاهدة</span><span class="req">*</span></span>
+            <input type="url" id="filmUrl" dir="ltr" placeholder="https://" required />
+            <span class="hint" id="filmSubHint">
               ملاحظة: إذا لم تكن الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم، يجب أن يتضمن هذا الرابط (أو المجلد المرتبط به) ملف الترجمة الإنجليزية.
             </span>
           </label>
@@ -257,6 +257,11 @@
             <input type="text" id="filmPassword" dir="ltr" />
           </label>
         </div>
+
+        <label>
+          <span id="lblTrailer">لينك/رابط تريلر الفيلم (إن وجد)</span>
+          <input type="url" id="trailerUrl" dir="ltr" placeholder="https://" />
+        </label>
 
         <label>
           <span><span id="lblBurnedQ">هل الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم نفسه؟</span><span class="req">*</span></span>
@@ -345,8 +350,9 @@
         gSciFi: "خيال علمي", gThriller: "إثارة", gMystery: "غموض", gHorror: "رعب", gAction: "أكشن", gExp: "تجريبي",
         lblCountries: "بلد تصوير الفيلم (يمكن اختيار أكثر من بلد)",
         lblPoster: "بوستر الفيلم الرسمي", lblStills: "صور Stills من الفيلم (حد أدنى 3 صور)",
-        lblTrailer: "لينك/رابط الفيلم أو التريلر (إن وجد)",
-        trailerSubHint: "ملاحظة: إذا لم تكن الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم، يجب أن يتضمن هذا الرابط (أو المجلد المرتبط به) ملف الترجمة الإنجليزية.",
+        lblFilmUrl: "لينك/رابط الفيلم الكامل للمشاهدة",
+        filmSubHint: "ملاحظة: إذا لم تكن الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم، يجب أن يتضمن هذا الرابط (أو المجلد المرتبط به) ملف الترجمة الإنجليزية.",
+        lblTrailer: "لينك/رابط تريلر الفيلم (إن وجد)",
         lblPassword: "باسورد أكسس الفيلم (إن وجد)",
         lblBurnedQ: "هل الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم نفسه؟",
         optBurnEmpty: "اختر إجابة...", optBurnYes: "نعم", optBurnNo: "لا",
@@ -387,8 +393,9 @@
         gSciFi: "Sci-Fi", gThriller: "Thriller", gMystery: "Mystery", gHorror: "Horror", gAction: "Action", gExp: "Experimental",
         lblCountries: "Filming Country (select one or more)",
         lblPoster: "Official Film Poster", lblStills: "Film Stills (minimum 3 images)",
-        lblTrailer: "Film or Trailer Link (if any)",
-        trailerSubHint: "Note: If English subtitles are not burned into the film, this link (or its linked folder) must include the English subtitle file.",
+        lblFilmUrl: "Full Film Screening Link",
+        filmSubHint: "Note: If English subtitles are not burned into the film, this link (or its linked folder) must include the English subtitle file.",
+        lblTrailer: "Film Trailer Link (if any)",
         lblPassword: "Film Access Password (if any)",
         lblBurnedQ: "Are English subtitles burned into the film itself?",
         optBurnEmpty: "Select answer...", optBurnYes: "Yes", optBurnNo: "No",
@@ -502,7 +509,8 @@
       if (!$("contactPhone").value.trim() || !$("contactEmail").value.trim() || !$("contactInstagram").value.trim() ||
           !$("submitterName").value.trim() || !$("submitterRole").value || !$("filmTitleEn").value.trim() ||
           !$("directorNameAr").value.trim() || !$("directorNameEn").value.trim() ||
-          !$("filmGenre").value || !burnedVal || countries.length === 0 || !posterFile || !receiptFile) {
+          !$("filmGenre").value || !$("filmUrl").value.trim() || !burnedVal ||
+          countries.length === 0 || !posterFile || !receiptFile) {
         $("formError").textContent = t.errRequired;
         return;
       }
@@ -567,6 +575,7 @@
           filmingCountries: countries,
           posterUrl,
           stillsUrls,
+          filmUrl: $("filmUrl").value.trim(),
           trailerUrl: $("trailerUrl").value.trim(),
           filmPassword: $("filmPassword").value.trim(),
           englishSubtitlesBurnedIn: burnedVal === "yes",
