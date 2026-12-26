@@ -78,9 +78,18 @@
     .cast-card { background: #0b0e16; border: 1px solid var(--line); padding: 14px; display: grid; gap: 10px; }
     .cast-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--gold); font-weight: 700; }
     .pay-links { display: flex; flex-wrap: wrap; gap: 12px; }
-    .check-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: var(--ink); font-size: 14px; }
-    .check-row input { width: auto; margin-top: 4px; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: var(--ink); font-size: 14px;
+      background: var(--surface-2); border: 1px solid rgba(212,175,106,.35); padding: 14px 16px;
+    }
+    .check-row.invalid { border-color: var(--danger); background: rgba(239,68,68,.1); }
+    .check-row input { width: auto; margin-top: 4px; accent-color: var(--gold); }
     .terms-line { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+    .contact-footer {
+      border-top: 1px solid var(--line); padding-top: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--muted);
+    }
     .error-msg { color: #fca5a5; font-size: 13px; min-height: 18px; }
     .progress-msg { color: var(--gold); font-size: 13px; min-height: 18px; }
     .success-card { text-align: center; padding: 54px 26px; border-color: rgba(34,197,94,.45); }
@@ -299,9 +308,10 @@
         </label>
       </div>
 
-      <label class="check-row">
+      <!-- Mandatory <= 30 Min Checkbox -->
+      <label class="check-row" id="durationRow">
         <input type="checkbox" id="durationConfirm" required />
-        <span id="lblDurationConfirm">أؤكد أن الفيلم فيلم قصير ولا تتجاوز مدته 30 دقيقة شاملًا التترات.</span>
+        <span><span id="lblDurationConfirm">أؤكد أن الفيلم فيلم قصير ولا تتجاوز مدته 30 دقيقة شاملًا التترات.</span><span class="req">*</span></span>
       </label>
 
       <div class="terms-line" id="termsLine">
@@ -311,6 +321,11 @@
       <div class="progress-msg" id="progressMsg"></div>
       <div class="error-msg" id="formError"></div>
       <button class="btn btn-gold" id="submitBtn" type="submit" style="padding:14px;font-size:15px;">إرسال الطلب</button>
+
+      <div class="contact-footer">
+        <span id="contactLabel">للاستفسارات والتواصل مع إدارة المهرجان:</span>
+        <a href="mailto:kemetonlinefilmfestival@proton.me" dir="ltr">kemetonlinefilmfestival@proton.me</a>
+      </div>
     </form>
 
     <!-- SUCCESS STATE -->
@@ -321,6 +336,10 @@
       </p>
       <div style="margin-top:12px;">
         <a class="btn btn-gold" href="koff.html" id="succHomeBtn">العودة إلى صفحة المهرجان</a>
+      </div>
+      <div class="contact-footer" style="justify-content:center;margin-top:14px;">
+        <span id="succContactLabel">للتواصل:</span>
+        <a href="mailto:kemetonlinefilmfestival@proton.me" dir="ltr">kemetonlinefilmfestival@proton.me</a>
       </div>
     </section>
   </main>
@@ -366,6 +385,8 @@
         lblDurationConfirm: "أؤكد أن الفيلم فيلم قصير ولا تتجاوز مدته 30 دقيقة شاملًا التترات.",
         termsLine: "بتقديم هذا الطلب، يُقر المقدم ويوافق على جميع شروط ولوائح مهرجان كيميت للأفلام القصيرة أونلاين (KOFF).",
         submitBtn: "إرسال الطلب",
+        contactLabel: "للاستفسارات والتواصل مع إدارة المهرجان:",
+        succContactLabel: "للتواصل:",
         succTitle: "تم التقديم بنجاح",
         succDesc: "تم استلام طلب مشاركة فيلمك في النسخة الأولى من مهرجان كيميت للأفلام القصيرة أونلاين (KOFF).",
         succHomeBtn: "العودة إلى صفحة المهرجان",
@@ -374,7 +395,7 @@
         errRequired: "يُرجى استكمال جميع الحقول المطلوبة.",
         errStills: "يُرجى إرفاق 3 صور Stills على الأقل.",
         errCast: "يجب إدخال ممثل واحد على الأقل مع اسم الممثل واسم الشخصية بالعربي والإنجليزي.",
-        errDuration: "يجب تأكيد أن الفيلم قصير ولا يتجاوز 30 دقيقة شاملًا التترات."
+        errDuration: "مرفوض: يجب تأكيد أن الفيلم قصير ولا يتجاوز 30 دقيقة شاملًا التترات قبل إرسال الطلب."
       },
       en: {
         dir: "ltr", lang: "en", btn: "العربية",
@@ -409,6 +430,8 @@
         lblDurationConfirm: "I confirm this is a short film of 30 minutes or less including credits.",
         termsLine: "By submitting this application, the submitter agrees to all terms and rules of Kemet Online Film Festival (KOFF).",
         submitBtn: "Submit Film",
+        contactLabel: "For inquiries & festival support:",
+        succContactLabel: "Contact:",
         succTitle: "Submission Received",
         succDesc: "Your short film submission for Kemet Online Film Festival (KOFF) — First Edition has been received.",
         succHomeBtn: "Back to Festival Page",
@@ -417,7 +440,7 @@
         errRequired: "Please complete all required fields.",
         errStills: "Please upload at least 3 still images.",
         errCast: "At least 1 cast member with Arabic and English actor & character names is required.",
-        errDuration: "You must confirm that the film is 30 minutes or less including credits."
+        errDuration: "Rejected: You must confirm that the film is 30 minutes or less including credits before submitting."
       }
     };
 
@@ -505,6 +528,9 @@
     $("submitterRole").onchange = () => {
       $("roleOtherWrap").classList.toggle("hidden", $("submitterRole").value !== "other");
     };
+    $("durationConfirm").onchange = () => {
+      $("durationRow").classList.toggle("invalid", !$("durationConfirm").checked);
+    };
     $("addCastBtn").onclick = addCastRow;
 
     addCastRow();
@@ -518,6 +544,14 @@
       const t = I18N[lang];
       $("formError").textContent = "";
       $("progressMsg").textContent = "";
+      $("durationRow").classList.remove("invalid");
+
+      if (!$("durationConfirm").checked) {
+        $("durationRow").classList.add("invalid");
+        $("formError").textContent = t.errDuration;
+        $("durationRow").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
 
       const countries = Array.from($("filmingCountries").selectedOptions).map(o => o.value);
       const posterFile = $("posterFile").files[0];
@@ -558,11 +592,6 @@
           return;
         }
         cast.push({ actorAr, actorEn, charAr, charEn });
-      }
-
-      if (!$("durationConfirm").checked) {
-        $("formError").textContent = t.errDuration;
-        return;
       }
 
       try {
