@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOFF Admin — Control Room</title>
+  <link rel="icon" type="image/jpeg" href="KOFF%20LOGO.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#07090e; --card:#101522; --ink:#f4f6fa; --muted:#9aa4b4; --gold:#d4af6a; --line:rgba(255,255,255,.12); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Cairo", system-ui, sans-serif; }
+    .wrap { max-width: 1060px; margin: 32px auto; padding: 0 18px 60px; display: grid; gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+    input, select {
+      width: 100%; background: #090c14; color: var(--ink);
+      border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px;
+    }
+    .btn { padding: 10px 18px; border-radius: 8px; border: 1px solid var(--line); background: #1a2133; color: var(--ink); font-weight: 700; cursor: pointer; }
+    .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .msg { font-size: 13px; color: #86efac; min-height: 18px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" id="loginCard" style="max-width:440px;margin:48px auto;width:100%;">
+      <h2 style="margin:0;">دخول أدمن KOFF</h2>
+      <label>البريد الإلكتروني <input id="emailInput" type="email" autocomplete="username" /></label>
+      <label>كلمة المرور <input id="passInput" type="password" autocomplete="current-password" /></label>
+      <button class="btn btn-gold" id="loginBtn" type="button">تسجيل الدخول</button>
+      <div class="msg" id="loginMsg" style="color:#fca5a5;"></div>
+    </section>
+
+    <div id="panelView" class="hidden" style="display:grid;gap:20px;">
+      <div class="top">
+        <div>
+          <h2 style="margin:0;">لوحة تحكم KOFF — النسخة الأولى</h2>
+          <span style="color:var(--muted);font-size:13px;" id="adminEmail"></span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a class="btn" href="koff.html">koff.html</a>
+          <a class="btn" href="koff_live.html">koff_live.html</a>
+          <button class="btn" id="logoutBtn" type="button">خروج</button>
+        </div>
+      </div>
+
+      <section class="card">
+        <h3 style="margin:0;">روابط التقديم وحالة التقديم المحلي (مصر فقط)</h3>
+        <div class="grid-2">
+          <label>رابط FilmFreeway <input id="ffUrl" type="url" /></label>
+          <label>مسار التقديم المحلي <input id="localUrl" type="text" /></label>
+        </div>
+        <label style="flex-direction:row;align-items:center;gap:8px;cursor:pointer;">
+          <input id="localOpen" type="checkbox" style="width:auto;" />
+          فتح التقديم المحلي على الموقع للمقيمين في مصر فقط
+        </label>
+      </section>
+
+      <section class="card">
+        <h3 style="margin:0;">اليوم الأول — الافتتاح والاختيار الرسمي</h3>
+        <div class="grid-2">
+          <label>التاريخ <input id="d1Date" type="text" placeholder="مثال: 15 يناير 2027" /></label>
+          <label>الحالة
+            <select id="d1Status">
+              <option value="upcoming">upcoming</option>
+              <option value="live">live</option>
+              <option value="replay">replay</option>
+            </select>
+          </label>
+          <label>YouTube Live (AR) <input id="d1LiveAr" type="url" /></label>
+          <label>YouTube Live (EN) <input id="d1LiveEn" type="url" /></label>
+          <label>YouTube Replay (AR) <input id="d1ReplayAr" type="url" /></label>
+          <label>YouTube Replay (EN) <input id="d1ReplayEn" type="url" /></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 style="margin:0;">اليوم الثاني — الترشيحات والتريلرات</h3>
+        <div class="grid-2">
+          <label>التاريخ <input id="d2Date" type="text" /></label>
+          <label>الحالة
+            <select id="d2Status">
+              <option value="upcoming">upcoming</option>
+              <option value="live">live</option>
+              <option value="replay">replay</option>
+            </select>
+          </label>
+          <label>YouTube Live (AR) <input id="d2LiveAr" type="url" /></label>
+          <label>YouTube Live (EN) <input id="d2LiveEn" type="url" /></label>
+          <label>YouTube Replay (AR) <input id="d2ReplayAr" type="url" /></label>
+          <label>YouTube Replay (EN) <input id="d2ReplayEn" type="url" /></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 style="margin:0;">اليوم الثالث — الختام وإعلان الجوائز</h3>
+        <div class="grid-2">
+          <label>التاريخ <input id="d3Date" type="text" /></label>
+          <label>الحالة
+            <select id="d3Status">
+              <option value="upcoming">upcoming</option>
+              <option value="live">live</option>
+              <option value="replay">replay</option>
+            </select>
+          </label>
+          <label>YouTube Live (AR) <input id="d3LiveAr" type="url" /></label>
+          <label>YouTube Live (EN) <input id="d3LiveEn" type="url" /></label>
+          <label>YouTube Replay (AR) <input id="d3ReplayAr" type="url" /></label>
+          <label>YouTube Replay (EN) <input id="d3ReplayEn" type="url" /></label>
+        </div>
+      </section>
+
+      <div class="top">
+        <button class="btn btn-gold" id="saveBtn" type="button">حفظ إعدادات KOFF</button>
+        <span class="msg" id="saveMsg"></span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const cfgRef = doc(db, "koff_config", "edition_1");
+
+    const $ = (id) => document.getElementById(id);
+
+    function fillForm(data = {}) {
+      $("ffUrl").value = data.filmfreewayUrl || "https://filmfreeway.com/KemetOnlineFilmFestival";
+      $("localUrl").value = data.localSubmitUrl || "submit_koff.html";
+      $("localOpen").checked = data.localSubmissionsOpen !== false;
+      [1, 2, 3].forEach(n => {
+        const d = (data.days && data.days[n]) || {};
+        $(`d${n}Date`).value = d.date || "";
+        $(`d${n}Status`).value = d.status || "upcoming";
+        $(`d${n}LiveAr`).value = d.liveAr || "";
+        $(`d${n}LiveEn`).value = d.liveEn || "";
+        $(`d${n}ReplayAr`).value = d.replayAr || "";
+        $(`d${n}ReplayEn`).value = d.replayEn || "";
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        $("loginCard").classList.add("hidden");
+        $("panelView").classList.remove("hidden");
+        $("adminEmail").textContent = user.email || "";
+        const snap = await getDoc(cfgRef);
+        fillForm(snap.exists() ? snap.data() : {});
+      } else {
+        $("panelView").classList.add("hidden");
+        $("loginCard").classList.remove("hidden");
+      }
+    });
+
+    $("loginBtn").onclick = async () => {
+      $("loginMsg").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passInput").value);
+      } catch (e) {
+        $("loginMsg").textContent = e.message || "فشل تسجيل الدخول";
+      }
+    };
+
+    $("logoutBtn").onclick = () => signOut(auth);
+
+    $("saveBtn").onclick = async () => {
+      $("saveMsg").textContent = "";
+      const payload = {
+        edition: 1,
+        filmfreewayUrl: $("ffUrl").value.trim() || "https://filmfreeway.com/KemetOnlineFilmFestival",
+        localSubmitUrl: $("localUrl").value.trim() || "submit_koff.html",
+        localSubmissionsOpen: $("localOpen").checked,
+        updatedAt: serverTimestamp(),
+        days: {}
+      };
+      [1, 2, 3].forEach(n => {
+        payload.days[n] = {
+          labelAr: n === 1 ? "اليوم الأول: الافتتاح" : n === 2 ? "اليوم الثاني: الترشيحات والتريلرات" : "اليوم الثالث: الختام والجوائز",
+          labelEn: n === 1 ? "Day 1: Opening" : n === 2 ? "Day 2: Nominees & Trailers" : "Day 3: Closing & Awards",
+          date: $(`d${n}Date`).value.trim(),
+          status: $(`d${n}Status`).value,
+          liveAr: $(`d${n}LiveAr`).value.trim(),
+          liveEn: $(`d${n}LiveEn`).value.trim(),
+          replayAr: $(`d${n}ReplayAr`).value.trim(),
+          replayEn: $(`d${n}ReplayEn`).value.trim()
+        };
+      });
+      await setDoc(cfgRef, payload, { merge: true });
+      $("saveMsg").textContent = "تم الحفظ وتحديث KOFF بنجاح.";
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOFF Live — Kemet Online Film Festival</title>
+  <link rel="icon" type="image/jpeg" href="KOFF%20LOGO.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06070a; --surface: #0d1018; --surface-2: #141926;
+      --ink: #f5f2eb; --muted: #9ea4b2; --gold: #d4af6a;
+      --line: rgba(245,242,235,.12); --live: #ef4444; --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Cairo", system-ui, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line);
+      background: rgba(6,7,10,.9); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: "Cormorant Garamond", serif; font-size: 22px; color: var(--gold); font-weight: 700; }
+    .brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(212,175,106,.5); }
+    .btn {
+      padding: 9px 16px; border-radius: 2px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
+    .btn.active { background: var(--gold); color: #090a0d; border-color: var(--gold); }
+
+    .gate {
+      max-width: 720px; margin: 64px auto; padding: 0 18px;
+    }
+    .gate-card {
+      background: var(--surface); border: 1px solid rgba(212,175,106,.32);
+      padding: 36px 28px; display: grid; gap: 22px; text-align: center;
+    }
+    .gate-card h1 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: clamp(32px, 5vw, 48px); color: var(--gold); }
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .choice-btn {
+      padding: 20px 16px; background: var(--surface-2); border: 1px solid var(--line);
+      color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .choice-btn:hover, .choice-btn.selected { border-color: var(--gold); background: rgba(212,175,106,.14); }
+    .step-label { font-size: 12px; letter-spacing: .16em; color: var(--gold); }
+
+    .hub { max-width: 1180px; margin: 28px auto 64px; padding: 0 18px; display: grid; gap: 18px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--line); padding: 14px 16px;
+    }
+    .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .stage { background: var(--surface); border: 1px solid var(--line); }
+    .player-box { position: relative; aspect-ratio: 16 / 9; background: #000; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .empty-state {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; color: var(--muted);
+    }
+    .days-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .day-card {
+      background: var(--surface); border: 1px solid var(--line); padding: 16px; cursor: pointer; text-align: start;
+    }
+    .day-card.active { border-color: var(--gold); }
+    .badge { font-size: 11px; padding: 2px 9px; border-radius: 999px; display: inline-block; margin-bottom: 6px; }
+    .b-live { background: rgba(239,68,68,.18); color: #fca5a5; }
+    .b-replay { background: rgba(34,197,94,.16); color: #86efac; }
+    .b-upcoming { background: rgba(255,255,255,.08); color: var(--muted); }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) { .choice-grid, .days-strip { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="KOFF%20LOGO.jpg" alt="KOFF" />
+      <span>KOFF • FIRST EDITION</span>
+    </div>
+    <div class="group">
+      <button class="btn" id="changeGateBtn" type="button">تغيير الصوت / الوضع</button>
+      <a class="btn" href="koff.html">صفحة المهرجان</a>
+    </div>
+  </header>
+
+  <section class="gate" id="gateView">
+    <div class="gate-card">
+      <div>
+        <div class="step-label">STEP 01 • AUDIO TRACK</div>
+        <h1>اختر قناة الصوت أولًا</h1>
+      </div>
+      <div class="choice-grid">
+        <button class="choice-btn" data-audio="ar" type="button">العربية (AR)</button>
+        <button class="choice-btn" data-audio="en" type="button">English (EN)</button>
+      </div>
+
+      <div style="margin-top:6px;">
+        <div class="step-label">STEP 02 • VIEWING MODE</div>
+        <h2 style="margin:6px 0 12px;font-size:20px;">اختر طريقة المشاهدة</h2>
+      </div>
+      <div class="choice-grid">
+        <button class="choice-btn" data-mode="live" type="button">البث المباشر (Live)</button>
+        <button class="choice-btn" data-mode="replay" type="button">المشاهدات المسجلة (Replays)</button>
+      </div>
+
+      <button class="btn btn-gold" id="enterHubBtn" type="button" style="padding:14px;font-size:15px;">دخول المشغل</button>
+    </div>
+  </section>
+
+  <main class="hub hidden" id="hubView">
+    <div class="toolbar">
+      <div class="group">
+        <button class="btn" id="modeLiveBtn" type="button">Live</button>
+        <button class="btn" id="modeReplayBtn" type="button">Replays</button>
+      </div>
+      <div class="group">
+        <button class="btn" id="audioArBtn" type="button">AR</button>
+        <button class="btn" id="audioEnBtn" type="button">EN</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="player-box">
+        <iframe id="ytFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="empty-state" id="emptyState">
+          <strong id="emptyTitle">البث غير متاح حاليًا</strong>
+          <span id="emptySub">اختر يومًا آخر أو عدِّل وضع المشاهدة بين Live و Replays.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="days-strip" id="daysStrip"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const state = {
+      audio: "ar",
+      mode: "live",
+      day: 1,
+      cfg: {
+        days: {
+          1: { labelAr: "اليوم الأول: الافتتاح", labelEn: "Day 1: Opening", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" },
+          2: { labelAr: "اليوم الثاني: الترشيحات والتريلرات", labelEn: "Day 2: Nominees & Trailers", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" },
+          3: { labelAr: "اليوم الثالث: الختام والجوائز", labelEn: "Day 3: Closing & Awards", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" }
+        }
+      }
+    };
+
+    function toEmbed(url) {
+      if (!url) return "";
+      const u = url.trim();
+      if (u.includes("/embed/")) return u;
+      const watchMatch = u.match(/[?&]v=([^&]+)/);
+      if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
+      const liveMatch = u.match(/youtu\.be\/([^?&]+)/) || u.match(/youtube\.com\/live\/([^?&]+)/);
+      if (liveMatch) return `https://www.youtube.com/embed/${liveMatch[1]}`;
+      return u;
+    }
+
+    function syncGateButtons() {
+      document.querySelectorAll("[data-audio]").forEach(b => b.classList.toggle("selected", b.dataset.audio === state.audio));
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("selected", b.dataset.mode === state.mode));
+    }
+
+    function renderHub() {
+      document.getElementById("modeLiveBtn").classList.toggle("active", state.mode === "live");
+      document.getElementById("modeReplayBtn").classList.toggle("active", state.mode === "replay");
+      document.getElementById("audioArBtn").classList.toggle("active", state.audio === "ar");
+      document.getElementById("audioEnBtn").classList.toggle("active", state.audio === "en");
+
+      const strip = document.getElementById("daysStrip");
+      strip.innerHTML = "";
+      [1, 2, 3].forEach(n => {
+        const d = (state.cfg.days && state.cfg.days[n]) || {};
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-card" + (state.day === n ? " active" : "");
+        const st = d.status || "upcoming";
+        const badgeClass = st === "live" ? "b-live" : st === "replay" ? "b-replay" : "b-upcoming";
+        const badgeText = st === "live" ? "LIVE" : st === "replay" ? "REPLAY AVAILABLE" : "UPCOMING";
+        btn.innerHTML = `
+          <span class="badge ${badgeClass}">${badgeText}</span>
+          <div style="font-weight:700;">${d.labelAr || ("Day " + n)}</div>
+          <div style="color:var(--muted);font-size:12px;">${d.date || ""}</div>
+        `;
+        btn.onclick = () => { state.day = n; renderHub(); };
+        strip.appendChild(btn);
+      });
+
+      const currentDay = (state.cfg.days && state.cfg.days[state.day]) || {};
+      const key = state.mode === "live"
+        ? (state.audio === "ar" ? currentDay.liveAr : currentDay.liveEn)
+        : (state.audio === "ar" ? currentDay.replayAr : currentDay.replayEn);
+      const embedUrl = toEmbed(key);
+      const frame = document.getElementById("ytFrame");
+      const empty = document.getElementById("emptyState");
+
+      if (embedUrl) {
+        frame.src = embedUrl;
+        frame.classList.remove("hidden");
+        empty.classList.add("hidden");
+      } else {
+        frame.removeAttribute("src");
+        frame.classList.add("hidden");
+        empty.classList.remove("hidden");
+        document.getElementById("emptyTitle").textContent = state.mode === "live"
+          ? "لا يوجد بث مباشر مفعّل لهذا اليوم الآن"
+          : "التسجيل غير متاح بعد لهذا اليوم";
+      }
+    }
+
+    document.querySelectorAll("[data-audio]").forEach(b => b.onclick = () => { state.audio = b.dataset.audio; syncGateButtons(); });
+    document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; syncGateButtons(); });
+    document.getElementById("enterHubBtn").onclick = () => {
+      document.getElementById("gateView").classList.add("hidden");
+      document.getElementById("hubView").classList.remove("hidden");
+      renderHub();
+    };
+    document.getElementById("changeGateBtn").onclick = () => {
+      document.getElementById("hubView").classList.add("hidden");
+      document.getElementById("gateView").classList.remove("hidden");
+      syncGateButtons();
+    };
+    document.getElementById("modeLiveBtn").onclick = () => { state.mode = "live"; renderHub(); };
+    document.getElementById("modeReplayBtn").onclick = () => { state.mode = "replay"; renderHub(); };
+    document.getElementById("audioArBtn").onclick = () => { state.audio = "ar"; renderHub(); };
+    document.getElementById("audioEnBtn").onclick = () => { state.audio = "en"; renderHub(); };
+
+    syncGateButtons();
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      onSnapshot(doc(db, "koff_config", "edition_1"), (snap) => {
+        if (snap.exists()) {
+          state.cfg = { ...state.cfg, ...snap.data(), days: { ...state.cfg.days, ...(snap.data().days || {}) } };
+          renderHub();
+        }
+      });
+    } catch (_) {}
+  </script>
+</body>
+</html>
