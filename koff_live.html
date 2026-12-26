@@ -17,9 +17,9 @@
     a { color: inherit; text-decoration: none; }
 
     header {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
       padding: 14px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line);
-      background: rgba(6,7,10,.9); position: sticky; top: 0; z-index: 20;
+      background: rgba(6,7,10,.92); position: sticky; top: 0; z-index: 20;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-family: "Cormorant Garamond", serif; font-size: 22px; color: var(--gold); font-weight: 700; }
     .brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(212,175,106,.5); }
@@ -30,14 +30,12 @@
     .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
     .btn.active { background: var(--gold); color: #090a0d; border-color: var(--gold); }
 
-    .gate {
-      max-width: 720px; margin: 64px auto; padding: 0 18px;
-    }
+    .gate { max-width: 740px; margin: 56px auto; padding: 0 18px; }
     .gate-card {
       background: var(--surface); border: 1px solid rgba(212,175,106,.32);
       padding: 36px 28px; display: grid; gap: 22px; text-align: center;
     }
-    .gate-card h1 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: clamp(32px, 5vw, 48px); color: var(--gold); }
+    .gate-card h1 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: clamp(30px, 5vw, 46px); color: var(--gold); }
     .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .choice-btn {
       padding: 20px 16px; background: var(--surface-2); border: 1px solid var(--line);
@@ -52,6 +50,10 @@
       background: var(--surface); border: 1px solid var(--line); padding: 14px 16px;
     }
     .group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; font-size: 14px;
+    }
     .stage { background: var(--surface); border: 1px solid var(--line); }
     .player-box { position: relative; aspect-ratio: 16 / 9; background: #000; }
     iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -61,10 +63,10 @@
     }
     .days-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .day-card {
-      background: var(--surface); border: 1px solid var(--line); padding: 16px; cursor: pointer; text-align: start;
+      background: var(--surface); border: 1px solid var(--line); padding: 16px; cursor: pointer; text-align: start; color: var(--ink);
     }
     .day-card.active { border-color: var(--gold); }
-    .badge { font-size: 11px; padding: 2px 9px; border-radius: 999px; display: inline-block; margin-bottom: 6px; }
+    .badge { font-size: 11px; padding: 2px 9px; border-radius: 999px; display: inline-block; margin-bottom: 6px; font-weight: 700; }
     .b-live { background: rgba(239,68,68,.18); color: #fca5a5; }
     .b-replay { background: rgba(34,197,94,.16); color: #86efac; }
     .b-upcoming { background: rgba(255,255,255,.08); color: var(--muted); }
@@ -75,33 +77,34 @@
 <body>
   <header>
     <div class="brand">
-      <img src="KOFF%20LOGO.jpg" alt="KOFF" />
-      <span>KOFF • FIRST EDITION</span>
+      <img src="KOFF%20LOGO.jpg" alt="KOFF Logo" />
+      <span id="brandText">KOFF • النسخة الأولى</span>
     </div>
     <div class="group">
+      <button class="btn" id="uiLangBtn" type="button">EN</button>
       <button class="btn" id="changeGateBtn" type="button">تغيير الصوت / الوضع</button>
-      <a class="btn" href="koff.html">صفحة المهرجان</a>
+      <a class="btn" href="koff.html" id="backFestBtn">صفحة المهرجان</a>
     </div>
   </header>
 
   <section class="gate" id="gateView">
     <div class="gate-card">
       <div>
-        <div class="step-label">STEP 01 • AUDIO TRACK</div>
-        <h1>اختر قناة الصوت أولًا</h1>
+        <div class="step-label" id="step1Tag">الخطوة 01 • قناة الصوت</div>
+        <h1 id="step1Title">اختر قناة الصوت أولًا</h1>
       </div>
       <div class="choice-grid">
-        <button class="choice-btn" data-audio="ar" type="button">العربية (AR)</button>
-        <button class="choice-btn" data-audio="en" type="button">English (EN)</button>
+        <button class="choice-btn" data-audio="ar" type="button" id="gateAudioAr">العربية (AR)</button>
+        <button class="choice-btn" data-audio="en" type="button" id="gateAudioEn">English (EN)</button>
       </div>
 
       <div style="margin-top:6px;">
-        <div class="step-label">STEP 02 • VIEWING MODE</div>
-        <h2 style="margin:6px 0 12px;font-size:20px;">اختر طريقة المشاهدة</h2>
+        <div class="step-label" id="step2Tag">الخطوة 02 • وضع المشاهدة</div>
+        <h2 style="margin:6px 0 12px;font-size:20px;" id="step2Title">اختر طريقة المشاهدة</h2>
       </div>
       <div class="choice-grid">
-        <button class="choice-btn" data-mode="live" type="button">البث المباشر (Live)</button>
-        <button class="choice-btn" data-mode="replay" type="button">المشاهدات المسجلة (Replays)</button>
+        <button class="choice-btn" data-mode="live" type="button" id="gateModeLive">البث المباشر (Live)</button>
+        <button class="choice-btn" data-mode="replay" type="button" id="gateModeReplay">المشاهدات المسجلة (Replays)</button>
       </div>
 
       <button class="btn btn-gold" id="enterHubBtn" type="button" style="padding:14px;font-size:15px;">دخول المشغل</button>
@@ -111,13 +114,20 @@
   <main class="hub hidden" id="hubView">
     <div class="toolbar">
       <div class="group">
-        <button class="btn" id="modeLiveBtn" type="button">Live</button>
-        <button class="btn" id="modeReplayBtn" type="button">Replays</button>
+        <span style="color:var(--muted);font-size:13px;" id="modeLabel">الوضع:</span>
+        <button class="btn" id="modeLiveBtn" type="button">بث مباشر (Live)</button>
+        <button class="btn" id="modeReplayBtn" type="button">مسجل (Replays)</button>
       </div>
       <div class="group">
-        <button class="btn" id="audioArBtn" type="button">AR</button>
-        <button class="btn" id="audioEnBtn" type="button">EN</button>
+        <span style="color:var(--muted);font-size:13px;" id="audioLabel">الصوت:</span>
+        <button class="btn" id="audioArBtn" type="button">العربية (AR)</button>
+        <button class="btn" id="audioEnBtn" type="button">English (EN)</button>
       </div>
+    </div>
+
+    <div class="meta-bar">
+      <strong id="activeDayTitle">—</strong>
+      <span style="color:var(--gold);" id="activeDayMeta">—</span>
     </div>
 
     <div class="stage">
@@ -125,7 +135,7 @@
         <iframe id="ytFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
         <div class="empty-state" id="emptyState">
           <strong id="emptyTitle">البث غير متاح حاليًا</strong>
-          <span id="emptySub">اختر يومًا آخر أو عدِّل وضع المشاهدة بين Live و Replays.</span>
+          <span id="emptySub">اختر يومًا آخر أو بدِّل بين البث المباشر والمشاهدات المسجلة.</span>
         </div>
       </div>
     </div>
@@ -138,15 +148,83 @@
     import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
     import { firebaseConfig } from "./firebase-config.js";
 
+    const I18N = {
+      ar: {
+        dir: "rtl", lang: "ar", toggle: "EN",
+        title: "KOFF Live — مهرجان كيميت للأفلام القصيرة أونلاين",
+        brand: "KOFF • النسخة الأولى",
+        changeGate: "تغيير الصوت / الوضع",
+        backFest: "صفحة المهرجان",
+        step1Tag: "الخطوة 01 • قناة الصوت",
+        step1Title: "اختر قناة الصوت أولًا",
+        gateAudioAr: "العربية (AR)",
+        gateAudioEn: "الإنجليزية (EN)",
+        step2Tag: "الخطوة 02 • وضع المشاهدة",
+        step2Title: "اختر طريقة المشاهدة",
+        gateModeLive: "البث المباشر (Live)",
+        gateModeReplay: "المشاهدات المسجلة (Replays)",
+        enterHub: "دخول المشغل",
+        modeLabel: "الوضع:",
+        modeLive: "بث مباشر (Live)",
+        modeReplay: "مسجل (Replays)",
+        audioLabel: "الصوت:",
+        audioAr: "العربية (AR)",
+        audioEn: "الإنجليزية (EN)",
+        emptyLive: "لا يوجد بث مباشر مفعّل لهذا اليوم الآن",
+        emptyReplay: "التسجيل غير متاح بعد لهذا اليوم",
+        emptySub: "اختر يومًا آخر أو بدِّل بين البث المباشر والمشاهدات المسجلة.",
+        status: { live: "مباشر الآن", replay: "متاح للتسجيل", upcoming: "قريبًا" },
+        defaultDays: {
+          1: "اليوم الأول: الافتتاح والاختيار الرسمي",
+          2: "اليوم الثاني: الترشيحات والتريلرات",
+          3: "اليوم الثالث: الختام وإعلان الجوائز"
+        },
+        metaPrefix: (mode, audio) => `${mode === "live" ? "البث المباشر" : "المشاهدات المسجلة"} • الصوت: ${audio === "ar" ? "العربية" : "الإنجليزية"}`
+      },
+      en: {
+        dir: "ltr", lang: "en", toggle: "العربية",
+        title: "KOFF Live — Kemet Online Film Festival",
+        brand: "KOFF • First Edition",
+        changeGate: "Change Audio / Mode",
+        backFest: "Festival Page",
+        step1Tag: "STEP 01 • AUDIO TRACK",
+        step1Title: "Choose Your Audio Track First",
+        gateAudioAr: "Arabic (AR)",
+        gateAudioEn: "English (EN)",
+        step2Tag: "STEP 02 • VIEWING MODE",
+        step2Title: "Choose How to Watch",
+        gateModeLive: "Live Broadcast",
+        gateModeReplay: "Recorded Replays",
+        enterHub: "Enter Player",
+        modeLabel: "Mode:",
+        modeLive: "Live",
+        modeReplay: "Replays",
+        audioLabel: "Audio:",
+        audioAr: "Arabic (AR)",
+        audioEn: "English (EN)",
+        emptyLive: "No live broadcast is active for this day right now",
+        emptyReplay: "No recorded replay is available for this day yet",
+        emptySub: "Select another day or switch between Live and Replays.",
+        status: { live: "LIVE NOW", replay: "REPLAY AVAILABLE", upcoming: "UPCOMING" },
+        defaultDays: {
+          1: "Day 1: Opening & Official Selection",
+          2: "Day 2: Nominees & Trailers Showcase",
+          3: "Day 3: Closing & Awards Ceremony"
+        },
+        metaPrefix: (mode, audio) => `${mode === "live" ? "Live Broadcast" : "Recorded Replays"} • Audio: ${audio === "ar" ? "Arabic" : "English"}`
+      }
+    };
+
     const state = {
+      uiLang: "ar",
       audio: "ar",
       mode: "live",
       day: 1,
       cfg: {
         days: {
-          1: { labelAr: "اليوم الأول: الافتتاح", labelEn: "Day 1: Opening", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" },
-          2: { labelAr: "اليوم الثاني: الترشيحات والتريلرات", labelEn: "Day 2: Nominees & Trailers", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" },
-          3: { labelAr: "اليوم الثالث: الختام والجوائز", labelEn: "Day 3: Closing & Awards", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" }
+          1: { labelAr: "", labelEn: "", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" },
+          2: { labelAr: "", labelEn: "", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" },
+          3: { labelAr: "", labelEn: "", date: "", status: "upcoming", liveAr: "", liveEn: "", replayAr: "", replayEn: "" }
         }
       }
     };
@@ -162,12 +240,32 @@
       return u;
     }
 
+    function applyI18n() {
+      const t = I18N[state.uiLang];
+      document.documentElement.dir = t.dir;
+      document.documentElement.lang = t.lang;
+      document.title = t.title;
+
+      const map = {
+        brandText: t.brand, uiLangBtn: t.toggle, changeGateBtn: t.changeGate, backFestBtn: t.backFest,
+        step1Tag: t.step1Tag, step1Title: t.step1Title, gateAudioAr: t.gateAudioAr, gateAudioEn: t.gateAudioEn,
+        step2Tag: t.step2Tag, step2Title: t.step2Title, gateModeLive: t.gateModeLive, gateModeReplay: t.gateModeReplay,
+        enterHubBtn: t.enterHub, modeLabel: t.modeLabel, modeLiveBtn: t.modeLive, modeReplayBtn: t.modeReplay,
+        audioLabel: t.audioLabel, audioArBtn: t.audioAr, audioEnBtn: t.audioEn, emptySub: t.emptySub
+      };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+    }
+
     function syncGateButtons() {
       document.querySelectorAll("[data-audio]").forEach(b => b.classList.toggle("selected", b.dataset.audio === state.audio));
       document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("selected", b.dataset.mode === state.mode));
     }
 
     function renderHub() {
+      const t = I18N[state.uiLang];
       document.getElementById("modeLiveBtn").classList.toggle("active", state.mode === "live");
       document.getElementById("modeReplayBtn").classList.toggle("active", state.mode === "replay");
       document.getElementById("audioArBtn").classList.toggle("active", state.audio === "ar");
@@ -182,10 +280,13 @@
         btn.className = "day-card" + (state.day === n ? " active" : "");
         const st = d.status || "upcoming";
         const badgeClass = st === "live" ? "b-live" : st === "replay" ? "b-replay" : "b-upcoming";
-        const badgeText = st === "live" ? "LIVE" : st === "replay" ? "REPLAY AVAILABLE" : "UPCOMING";
+        const badgeText = t.status[st] || t.status.upcoming;
+        const label = state.uiLang === "ar"
+          ? (d.labelAr || t.defaultDays[n])
+          : (d.labelEn || t.defaultDays[n]);
         btn.innerHTML = `
           <span class="badge ${badgeClass}">${badgeText}</span>
-          <div style="font-weight:700;">${d.labelAr || ("Day " + n)}</div>
+          <div style="font-weight:700;">${label}</div>
           <div style="color:var(--muted);font-size:12px;">${d.date || ""}</div>
         `;
         btn.onclick = () => { state.day = n; renderHub(); };
@@ -193,6 +294,13 @@
       });
 
       const currentDay = (state.cfg.days && state.cfg.days[state.day]) || {};
+      const dayTitle = state.uiLang === "ar"
+        ? (currentDay.labelAr || t.defaultDays[state.day])
+        : (currentDay.labelEn || t.defaultDays[state.day]);
+      document.getElementById("activeDayTitle").textContent = dayTitle;
+      document.getElementById("activeDayMeta").textContent =
+        `${t.metaPrefix(state.mode, state.audio)}${currentDay.date ? ` • ${currentDay.date}` : ""}`;
+
       const key = state.mode === "live"
         ? (state.audio === "ar" ? currentDay.liveAr : currentDay.liveEn)
         : (state.audio === "ar" ? currentDay.replayAr : currentDay.replayEn);
@@ -208,12 +316,15 @@
         frame.removeAttribute("src");
         frame.classList.add("hidden");
         empty.classList.remove("hidden");
-        document.getElementById("emptyTitle").textContent = state.mode === "live"
-          ? "لا يوجد بث مباشر مفعّل لهذا اليوم الآن"
-          : "التسجيل غير متاح بعد لهذا اليوم";
+        document.getElementById("emptyTitle").textContent = state.mode === "live" ? t.emptyLive : t.emptyReplay;
       }
     }
 
+    document.getElementById("uiLangBtn").onclick = () => {
+      state.uiLang = state.uiLang === "ar" ? "en" : "ar";
+      applyI18n();
+      renderHub();
+    };
     document.querySelectorAll("[data-audio]").forEach(b => b.onclick = () => { state.audio = b.dataset.audio; syncGateButtons(); });
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; syncGateButtons(); });
     document.getElementById("enterHubBtn").onclick = () => {
@@ -231,6 +342,7 @@
     document.getElementById("audioArBtn").onclick = () => { state.audio = "ar"; renderHub(); };
     document.getElementById("audioEnBtn").onclick = () => { state.audio = "en"; renderHub(); };
 
+    applyI18n();
     syncGateButtons();
 
     try {

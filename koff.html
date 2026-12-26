@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KOFF — Kemet Online Film Festival</title>
+  <title>KOFF — مهرجان كيميت للأفلام القصيرة أونلاين</title>
   <link rel="icon" type="image/jpeg" href="KOFF%20LOGO.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -194,7 +194,7 @@
   <section id="program">
     <div class="sec-head">
       <div>
-        <span class="sec-tag">FIRST EDITION • 3 DAYS</span>
+        <span class="sec-tag" id="progTag">النسخة الأولى • 3 أيام</span>
         <h2 id="progTitle">برنامج المهرجان</h2>
       </div>
     </div>
@@ -202,7 +202,7 @@
       <article class="prog-card">
         <div class="prog-top">
           <span class="prog-num">01</span>
-          <span class="status-pill" id="d1Status">UPCOMING</span>
+          <span class="status-pill" id="d1Status">قريبًا</span>
         </div>
         <div class="prog-date" id="d1Date">—</div>
         <h3 id="d1H">الافتتاح والاختيار الرسمي</h3>
@@ -211,7 +211,7 @@
       <article class="prog-card">
         <div class="prog-top">
           <span class="prog-num">02</span>
-          <span class="status-pill" id="d2Status">UPCOMING</span>
+          <span class="status-pill" id="d2Status">قريبًا</span>
         </div>
         <div class="prog-date" id="d2Date">—</div>
         <h3 id="d2H">الترشيحات والتريلرات</h3>
@@ -220,7 +220,7 @@
       <article class="prog-card">
         <div class="prog-top">
           <span class="prog-num">03</span>
-          <span class="status-pill" id="d3Status">UPCOMING</span>
+          <span class="status-pill" id="d3Status">قريبًا</span>
         </div>
         <div class="prog-date" id="d3Date">—</div>
         <h3 id="d3H">الختام وإعلان الجوائز</h3>
@@ -232,7 +232,7 @@
   <section id="submissions">
     <div class="submit-box">
       <div>
-        <span class="sec-tag">SUBMISSIONS</span>
+        <span class="sec-tag" id="subTag">التقديم</span>
         <h2 style="margin:6px 0 8px;font-family:'Cormorant Garamond',serif;font-size:36px;" id="subTitle">التقديم على النسخة الأولى</h2>
         <p style="margin:0;color:var(--muted);font-size:14px;" id="subDesc">
           التقديم الدولي متاح للجميع عبر FilmFreeway، بينما التقديم المباشر على الموقع مخصص للمقيمين في مصر فقط.
@@ -255,7 +255,7 @@
   <section id="awards">
     <div class="sec-head">
       <div>
-        <span class="sec-tag">OFFICIAL HONORS</span>
+        <span class="sec-tag" id="awardsTag">الجوائز الرسمية</span>
         <h2 id="awardsTitle">فئات الجوائز</h2>
       </div>
     </div>
@@ -263,8 +263,8 @@
   </section>
 
   <footer>
-    <span>Kemet Online Film Festival (KOFF) — First Edition</span>
-    <span>Mostafa Abotaha • MAFAP Artistic Production</span>
+    <span id="footLeft">Kemet Online Film Festival (KOFF) — النسخة الأولى</span>
+    <span id="footRight">مصطفى ابوطه للإنتاج الفني (MAFAP)</span>
   </footer>
 
   <script type="module">
@@ -273,55 +273,63 @@
     import { firebaseConfig } from "./firebase-config.js";
 
     const AWARDS = [
-      "Best Short Film Award", "Best Actor Award", "Best Actress Award",
-      "Best Director Award", "Best Script Award", "Best Original Score Award",
-      "Best Editing Award", "Special Jury Award", "Best Animation Short Award",
-      "Honorable Mention"
+      { ar: "جائزة أفضل فيلم قصير", en: "Best Short Film Award" },
+      { ar: "جائزة أفضل ممثل", en: "Best Actor Award" },
+      { ar: "جائزة أفضل ممثلة", en: "Best Actress Award" },
+      { ar: "جائزة أفضل مخرج", en: "Best Director Award" },
+      { ar: "جائزة أفضل سيناريو", en: "Best Script Award" },
+      { ar: "جائزة أفضل موسيقى تصويرية", en: "Best Original Score Award" },
+      { ar: "جائزة أفضل مونتاج", en: "Best Editing Award" },
+      { ar: "جائزة لجنة التحكيم الخاصة", en: "Special Jury Award" },
+      { ar: "جائزة أفضل فيلم تحريك قصير", en: "Best Animation Short Award" },
+      { ar: "تنويه شرفي", en: "Honorable Mention" }
     ];
-
-    const awardsList = document.getElementById("awardsList");
-    AWARDS.forEach((name, i) => {
-      const row = document.createElement("div");
-      row.className = "award-row";
-      row.innerHTML = `<span class="award-name">${name}</span><span class="award-idx">${String(i + 1).padStart(2, "0")}</span>`;
-      awardsList.appendChild(row);
-    });
 
     const COPY = {
       ar: {
         dir: "rtl", lang: "ar", btn: "EN",
+        title: "KOFF — مهرجان كيميت للأفلام القصيرة أونلاين",
         navProgram: "البرنامج", navSubmit: "التقديم", navAwards: "الجوائز", navLive: "دخول البث",
         kicker: "MAFAP • النسخة الأولى",
         heroTitle: "Kemet Online<br />Film Festival",
         heroDesc: "فعالية سينمائية مستقلة عبر الإنترنت تديرها مصطفى ابوطه للإنتاج الفني (MAFAP)؛ ثلاثة أيام من العروض، الترشيحات، وحفل إعلان الجوائز.",
         ctaLive: "الانتقال إلى قاعة البث", ctaSubmit: "خيارات التقديم",
-        progTitle: "برنامج المهرجان",
-        d1H: "الافتتاح والاختيار الرسمي", d2H: "الترشيحات والتريلرات", d3H: "الختام وإعلان الجوائز",
-        subTitle: "التقديم على النسخة الأولى",
+        progTag: "النسخة الأولى • 3 أيام", progTitle: "برنامج المهرجان",
+        d1H: "الافتتاح والاختيار الرسمي", d1P: "كلمة الافتتاح، إعلان جميع المشاركين، عرض بوسترات الأفلام المختارة والمرشحة، والتعريف بلجنة التحكيم.",
+        d2H: "الترشيحات والتريلرات", d2P: "إعلان المرشحين في كل فئة، عرض البوسترات، وتشغيل التريلرات الرسمية للأفلام المتنافسة.",
+        d3H: "الختام وإعلان الجوائز", d3P: "إعلان الفائزين في الفئات المعتمدة والتنويه الشرفي خلال البث، ثم الكلمة الختامية وإغلاق الدورة.",
+        subTag: "التقديم", subTitle: "التقديم على النسخة الأولى",
         subDesc: "التقديم الدولي متاح للجميع عبر FilmFreeway، بينما التقديم المباشر على الموقع مخصص للمقيمين في مصر فقط.",
         subWarn: "تنبيه: من قدّم فيلمه عبر FilmFreeway لا يقدّم مرة أخرى على الموقع.",
         ffBtn: "FilmFreeway (عالمي)",
         localBtn: "التقديم على الموقع (المقيمون في مصر فقط)",
         localClosed: "التقديم المحلي مغلق حاليًا",
-        awardsTitle: "فئات الجوائز",
+        awardsTag: "الجوائز الرسمية", awardsTitle: "فئات الجوائز",
+        footLeft: "Kemet Online Film Festival (KOFF) — النسخة الأولى",
+        footRight: "مصطفى ابوطه للإنتاج الفني (MAFAP)",
         statusMap: { upcoming: "قريبًا", live: "مباشر الآن", replay: "متاح للتسجيل" }
       },
       en: {
         dir: "ltr", lang: "en", btn: "العربية",
+        title: "KOFF — Kemet Online Film Festival",
         navProgram: "Program", navSubmit: "Submissions", navAwards: "Awards", navLive: "Enter Live",
         kicker: "MAFAP • First Edition",
         heroTitle: "Kemet Online<br />Film Festival",
-        heroDesc: "An independent online film festival operated by MAFAP — three days of selections, trailers, and the awards ceremony.",
+        heroDesc: "An independent online film festival operated by Mostafa Abotaha for Artistic Production (MAFAP) — three nights of selections, trailers, and the awards ceremony.",
         ctaLive: "Enter Screening Room", ctaSubmit: "Submission Options",
-        progTitle: "Festival Program",
-        d1H: "Opening & Official Selection", d2H: "Nominees & Trailers Showcase", d3H: "Closing & Awards Ceremony",
-        subTitle: "First Edition Submissions",
+        progTag: "First Edition • 3 Days", progTitle: "Festival Program",
+        d1H: "Opening & Official Selection", d1P: "Opening remarks, full participant reveal, posters for selected and nominated films, and jury introduction.",
+        d2H: "Nominees & Trailers Showcase", d2P: "Category nominees announcement, official posters, and trailers for competing films.",
+        d3H: "Closing & Awards Ceremony", d3P: "Winners and optional Honorable Mention revealed on air, followed by closing remarks.",
+        subTag: "Submissions", subTitle: "First Edition Submissions",
         subDesc: "Worldwide submissions are open via FilmFreeway; direct site submissions are restricted to residents of Egypt.",
         subWarn: "Notice: Films already submitted via FilmFreeway must not be submitted again on the website.",
         ffBtn: "FilmFreeway (Worldwide)",
         localBtn: "Website Submission (Egypt Residents Only)",
         localClosed: "Local Submissions Closed",
-        awardsTitle: "Award Categories",
+        awardsTag: "Official Honors", awardsTitle: "Award Categories",
+        footLeft: "Kemet Online Film Festival (KOFF) — First Edition",
+        footRight: "Mostafa Abotaha for Artistic Production (MAFAP)",
         statusMap: { upcoming: "UPCOMING", live: "LIVE NOW", replay: "REPLAY AVAILABLE" }
       }
     };
@@ -338,12 +346,32 @@
       }
     };
 
+    function renderAwards() {
+      const awardsList = document.getElementById("awardsList");
+      awardsList.innerHTML = "";
+      AWARDS.forEach((item, i) => {
+        const row = document.createElement("div");
+        row.className = "award-row";
+        row.innerHTML = `<span class="award-name">${item[lang]}</span><span class="award-idx">${String(i + 1).padStart(2, "0")}</span>`;
+        awardsList.appendChild(row);
+      });
+    }
+
     function paint() {
       const t = COPY[lang];
       document.documentElement.dir = t.dir;
       document.documentElement.lang = t.lang;
+      document.title = t.title;
       document.getElementById("langBtn").textContent = t.btn;
-      ["navProgram","navSubmit","navAwards","navLive","kicker","heroDesc","ctaLive","ctaSubmit","progTitle","d1H","d2H","d3H","subTitle","subDesc","subWarn","awardsTitle"].forEach(id => {
+
+      const ids = [
+        "navProgram", "navSubmit", "navAwards", "navLive",
+        "kicker", "heroDesc", "ctaLive", "ctaSubmit",
+        "progTag", "progTitle", "d1H", "d1P", "d2H", "d2P", "d3H", "d3P",
+        "subTag", "subTitle", "subDesc", "subWarn",
+        "awardsTag", "awardsTitle", "footLeft", "footRight"
+      ];
+      ids.forEach((id) => {
         const el = document.getElementById(id);
         if (el && t[id]) el.textContent = t[id];
       });
@@ -365,16 +393,21 @@
         loc.style.opacity = ".5";
       }
 
-      [1, 2, 3].forEach(n => {
+      [1, 2, 3].forEach((n) => {
         const d = (cfg.days && cfg.days[n]) || { date: "", status: "upcoming" };
         document.getElementById(`d${n}Date`).textContent = d.date || "—";
         const pill = document.getElementById(`d${n}Status`);
-        pill.textContent = t.statusMap[d.status] || d.status.toUpperCase();
+        pill.textContent = t.statusMap[d.status] || t.statusMap.upcoming;
         pill.className = "status-pill " + (d.status === "live" ? "status-live" : d.status === "replay" ? "status-replay" : "");
       });
+
+      renderAwards();
     }
 
-    document.getElementById("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; paint(); };
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "ar" ? "en" : "ar";
+      paint();
+    };
     paint();
 
     try {
