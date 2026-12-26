@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOFF — تقديم الأعمال (المقيمون في مصر فقط)</title>
+  <link rel="icon" type="image/jpeg" href="koff_logo.jpg" />
+  <link rel="shortcut icon" href="koff_logo.jpg" />
+  <link rel="apple-touch-icon" href="koff_logo.jpg" />
+  <meta property="og:image" content="koff_logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: #0c0e14;
+      --surface-2: #121621;
+      --ink: #f5f2eb;
+      --muted: #9ea4b2;
+      --gold: #d4af6a;
+      --line: rgba(245, 242, 235, .12);
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Cairo", system-ui, sans-serif; line-height: 1.65;
+    }
+    a { color: var(--gold); text-decoration: none; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line);
+      background: rgba(6,7,10,.92); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: "Cormorant Garamond", serif; font-size: 22px; color: var(--gold); font-weight: 700; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(212,175,106,.5); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 2px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+
+    .wrap { max-width: 980px; margin: 34px auto 76px; padding: 0 18px; display: grid; gap: 22px; }
+    .card { background: var(--surface); border: 1px solid var(--line); padding: 28px 24px; display: grid; gap: 18px; }
+    .gate-card { border-color: rgba(212,175,106,.4); text-align: center; padding: 38px 26px; }
+    .gate-card h1 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: clamp(28px, 4.5vw, 40px); color: var(--gold); }
+    .gate-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 480px; margin: 8px auto 0; width: 100%; }
+    .choice-btn { padding: 16px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+    .choice-btn:hover { border-color: var(--gold); background: rgba(212,175,106,.14); }
+
+    .notice {
+      background: rgba(212,175,106,.1); border: 1px solid rgba(212,175,106,.35);
+      border-inline-start: 4px solid var(--gold); padding: 14px 16px; font-size: 14px; color: #f7deb0;
+    }
+    .hint { font-size: 12px; color: #f6d38b; line-height: 1.6; }
+    .blocked-box { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.45); padding: 18px; color: #fecaca; font-size: 14px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    label { display: grid; gap: 7px; font-size: 13px; color: var(--muted); }
+    input[type="text"], input[type="email"], input[type="url"], input[type="tel"], select {
+      width: 100%; background: #090b12; color: var(--ink);
+      border: 1px solid var(--line); border-radius: 2px; padding: 11px 12px; font-size: 14px; font-family: inherit;
+    }
+    select[multiple] { min-height: 130px; }
+    input[type="file"] {
+      background: #090b12; color: var(--muted); border: 1px dashed rgba(212,175,106,.35);
+      padding: 10px; font-size: 13px; width: 100%;
+    }
+    .req { color: var(--gold); margin-inline-start: 4px; }
+    .sub-box { background: var(--surface-2); border: 1px solid var(--line); padding: 18px; display: grid; gap: 14px; }
+    .cast-card { background: #0b0e16; border: 1px solid var(--line); padding: 14px; display: grid; gap: 10px; }
+    .cast-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--gold); font-weight: 700; }
+    .pay-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: var(--ink); font-size: 14px; }
+    .check-row input { width: auto; margin-top: 4px; }
+    .terms-line { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+    .error-msg { color: #fca5a5; font-size: 13px; min-height: 18px; }
+    .progress-msg { color: var(--gold); font-size: 13px; min-height: 18px; }
+    .success-card { text-align: center; padding: 54px 26px; border-color: rgba(34,197,94,.45); }
+    .success-card h2 { color: #86efac; margin: 0 0 8px; font-size: 28px; }
+    .hidden { display: none !important; }
+    @media (max-width: 740px) { .grid-2, .gate-btns { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="koff_logo.jpg" alt="KOFF Logo" />
+      <span id="brandText">KOFF • النسخة الأولى</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-sm" id="langBtn" type="button">EN</button>
+      <a class="btn btn-sm" href="koff.html" id="backBtn">صفحة المهرجان</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- STEP 0: FilmFreeway Gate -->
+    <section class="card gate-card" id="gateView">
+      <div style="font-size:12px;letter-spacing:.18em;color:var(--gold);">KOFF • FIRST EDITION</div>
+      <h1>هل قدّمت فيلمك عبر FilmFreeway في هذه النسخة من المهرجان؟</h1>
+      <p style="margin:0;color:var(--muted);font-size:16px;direction:ltr;">
+        Have you already submitted your film via FilmFreeway for this edition of the festival?
+      </p>
+      <div class="gate-btns">
+        <button class="choice-btn" id="gateYesBtn" type="button">نعم / Yes</button>
+        <button class="choice-btn" id="gateNoBtn" type="button">لا / No</button>
+      </div>
+      <div class="blocked-box hidden" id="gateBlocked">
+        <div><strong>لا يمكن إعادة التقديم عبر الموقع.</strong> سبق وتم تسجيل فيلمك عبر FilmFreeway في هذه النسخة.</div>
+        <div style="direction:ltr;margin-top:6px;">
+          <strong>Duplicate submission is not allowed.</strong> Films already submitted via FilmFreeway must not be submitted again here.
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBMISSION FORM -->
+    <form class="card hidden" id="submitForm" novalidate>
+      <div class="notice" id="egyptNotice">
+        تنبيه: هذه الصفحة مخصصة <strong>للمقيمين في مصر فقط</strong>. إذا لم تكن مقيمًا في مصر، يُرجى التوجه لتقديم فيلمك عبر
+        <a href="https://filmfreeway.com/KemetOnlineFilmFestival" target="_blank" rel="noopener">صفحة المهرجان على FilmFreeway</a>.
+      </div>
+
+      <h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold);" id="formHeading">استمارة تقديم الفيلم — النسخة الأولى</h2>
+
+      <!-- Contact Info -->
+      <div class="grid-2">
+        <label>
+          <span><span id="lblPhone">رقم الموبايل / واتساب</span><span class="req">*</span></span>
+          <input type="tel" id="contactPhone" dir="ltr" required />
+        </label>
+        <label>
+          <span><span id="lblEmail">البريد الإلكتروني</span><span class="req">*</span></span>
+          <input type="email" id="contactEmail" dir="ltr" required />
+        </label>
+        <label>
+          <span><span id="lblInstagram">حساب إنستجرام</span><span class="req">*</span></span>
+          <input type="text" id="contactInstagram" dir="ltr" placeholder="@username or URL" required />
+        </label>
+        <label>
+          <span id="lblFacebook">حساب فيسبوك (اختياري)</span>
+          <input type="text" id="contactFacebook" dir="ltr" placeholder="https://facebook.com/..." />
+        </label>
+      </div>
+
+      <!-- Submitter & Film Basics -->
+      <div class="grid-2">
+        <label>
+          <span><span id="lblSubmitterName">اسم مقدم الفيلم</span><span class="req">*</span></span>
+          <input type="text" id="submitterName" required />
+        </label>
+        <label>
+          <span><span id="lblRole">صفته بالعمل</span><span class="req">*</span></span>
+          <select id="submitterRole" required>
+            <option value="" id="optRoleEmpty">اختر الصفة...</option>
+            <option value="director" id="optRoleDir">مخرج العمل</option>
+            <option value="producer" id="optRoleProd">المنتج</option>
+            <option value="distributor" id="optRoleDist">موزع</option>
+            <option value="other" id="optRoleOther">أخرى</option>
+          </select>
+        </label>
+        <label class="hidden" id="roleOtherWrap">
+          <span><span id="lblRoleOther">اذكر صفتك بالعمل</span><span class="req">*</span></span>
+          <input type="text" id="roleOtherText" />
+        </label>
+        <label>
+          <span><span id="lblTitleEn">اسم الفيلم باللغة الإنجليزية</span><span class="req">*</span></span>
+          <input type="text" id="filmTitleEn" dir="ltr" required />
+        </label>
+        <label>
+          <span id="lblTitleOrig">اسم الفيلم الأصلي (إن وجد)</span>
+          <input type="text" id="filmTitleOrig" />
+        </label>
+        <label>
+          <span><span id="lblDirectorAr">اسم المخرج (بالعربية)</span><span class="req">*</span></span>
+          <input type="text" id="directorNameAr" required />
+        </label>
+        <label>
+          <span><span id="lblDirectorEn">اسم المخرج (بالإنجليزية)</span><span class="req">*</span></span>
+          <input type="text" id="directorNameEn" dir="ltr" required />
+        </label>
+        <label>
+          <span><span id="lblGenre">نوع الفيلم (الأفلام القصيرة فقط)</span><span class="req">*</span></span>
+          <select id="filmGenre" required>
+            <option value="" id="optGenreEmpty">اختر نوع الفيلم...</option>
+            <option value="Drama" id="gDrama">دراما</option>
+            <option value="Fantasy" id="gFantasy">فانتازيا</option>
+            <option value="Romance" id="gRomance">رومانسي</option>
+            <option value="Comedy" id="gComedy">كوميدي</option>
+            <option value="Animation" id="gAnimation">أنيميشن</option>
+            <option value="Sci-Fi" id="gSciFi">خيال علمي</option>
+            <option value="Thriller" id="gThriller">إثارة</option>
+            <option value="Mystery" id="gMystery">غموض</option>
+            <option value="Horror" id="gHorror">رعب</option>
+            <option value="Action" id="gAction">أكشن</option>
+            <option value="Experimental" id="gExp">تجريبي</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        <span><span id="lblCountries">بلد تصوير الفيلم (يمكن اختيار أكثر من بلد)</span><span class="req">*</span></span>
+        <select id="filmingCountries" multiple required>
+          <option value="Egypt">مصر / Egypt</option>
+          <option value="Saudi Arabia">السعودية / Saudi Arabia</option>
+          <option value="UAE">الإمارات / UAE</option>
+          <option value="Jordan">الأردن / Jordan</option>
+          <option value="Lebanon">لبنان / Lebanon</option>
+          <option value="Morocco">المغرب / Morocco</option>
+          <option value="Tunisia">تونس / Tunisia</option>
+          <option value="Algeria">الجزائر / Algeria</option>
+          <option value="Palestine">فلسطين / Palestine</option>
+          <option value="Qatar">قطر / Qatar</option>
+          <option value="Kuwait">الكويت / Kuwait</option>
+          <option value="Iraq">العراق / Iraq</option>
+          <option value="United Kingdom">المملكة المتحدة / UK</option>
+          <option value="United States">الولايات المتحدة / USA</option>
+          <option value="France">فرنسا / France</option>
+          <option value="Germany">ألمانيا / Germany</option>
+          <option value="Italy">إيطاليا / Italy</option>
+          <option value="Spain">إسبانيا / Spain</option>
+          <option value="Other">دولة أخرى / Other</option>
+        </select>
+      </label>
+
+      <!-- Media Uploads (ImgBB) -->
+      <div class="grid-2">
+        <label>
+          <span><span id="lblPoster">بوستر الفيلم الرسمي</span><span class="req">*</span></span>
+          <input type="file" id="posterFile" accept="image/*" required />
+        </label>
+        <label>
+          <span><span id="lblStills">صور Stills من الفيلم (حد أدنى 3 صور)</span><span class="req">*</span></span>
+          <input type="file" id="stillsFiles" accept="image/*" multiple required />
+        </label>
+      </div>
+
+      <!-- Trailer / Screening Link + Password + Subtitle Note -->
+      <div class="sub-box">
+        <div class="grid-2">
+          <label>
+            <span id="lblTrailer">لينك/رابط الفيلم أو التريلر (إن وجد)</span>
+            <input type="url" id="trailerUrl" dir="ltr" placeholder="https://" />
+            <span class="hint" id="trailerSubHint">
+              ملاحظة: إذا لم تكن الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم، يجب أن يتضمن هذا الرابط (أو المجلد المرتبط به) ملف الترجمة الإنجليزية.
+            </span>
+          </label>
+          <label>
+            <span id="lblPassword">باسورد أكسس الفيلم (إن وجد)</span>
+            <input type="text" id="filmPassword" dir="ltr" />
+          </label>
+        </div>
+
+        <label>
+          <span><span id="lblBurnedQ">هل الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم نفسه؟</span><span class="req">*</span></span>
+          <select id="burnedSubAnswer" required>
+            <option value="" id="optBurnEmpty">اختر إجابة...</option>
+            <option value="yes" id="optBurnYes">نعم / Yes</option>
+            <option value="no" id="optBurnNo">لا / No</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Cast AR & EN -->
+      <div class="sub-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong id="lblCastTitle">كاست الفيلم (عربي + إنجليزي مطلوب للأسماء والشخصيات)</strong>
+          <button class="btn btn-sm" id="addCastBtn" type="button">+ إضافة ممثل</button>
+        </div>
+        <div id="castContainer" style="display:grid;gap:12px;"></div>
+      </div>
+
+      <!-- Payment 200 EGP -->
+      <div class="sub-box">
+        <strong id="lblPayTitle">رسوم التقديم: 200 جنيه مصري</strong>
+        <div class="pay-links">
+          <a class="btn btn-gold" href="https://ipn.eg/S/moabotahatelda/instapay/8OHFRL" target="_blank" rel="noopener" id="payInstaBtn">
+            تحويل InstaPay (200 EGP)
+          </a>
+          <a class="btn" href="http://vf.eg/vfcash?id=mt&qrId=t5KMDu" target="_blank" rel="noopener" id="payVfBtn">
+            محفظة فودافون كاش (200 EGP)
+          </a>
+        </div>
+        <label>
+          <span><span id="lblReceipt">إرفاق سكرين شوت / صورة تأكيد التحويل</span><span class="req">*</span></span>
+          <input type="file" id="receiptFile" accept="image/*" required />
+        </label>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="durationConfirm" required />
+        <span id="lblDurationConfirm">أؤكد أن الفيلم فيلم قصير ولا تتجاوز مدته 30 دقيقة شاملًا التترات.</span>
+      </label>
+
+      <div class="terms-line" id="termsLine">
+        بتقديم هذا الطلب، يُقر المقدم ويوافق على جميع شروط ولوائح مهرجان كيميت للأفلام القصيرة أونلاين (KOFF).
+      </div>
+
+      <div class="progress-msg" id="progressMsg"></div>
+      <div class="error-msg" id="formError"></div>
+      <button class="btn btn-gold" id="submitBtn" type="submit" style="padding:14px;font-size:15px;">إرسال الطلب</button>
+    </form>
+
+    <!-- SUCCESS STATE -->
+    <section class="card success-card hidden" id="successView">
+      <h2 id="succTitle">تم التقديم بنجاح</h2>
+      <p style="margin:0;color:var(--muted);" id="succDesc">
+        تم استلام طلب مشاركة فيلمك في النسخة الأولى من مهرجان كيميت للأفلام القصيرة أونلاين (KOFF).
+      </p>
+      <div style="margin-top:12px;">
+        <a class="btn btn-gold" href="koff.html" id="succHomeBtn">العودة إلى صفحة المهرجان</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const IMGBB_API_KEY = "aa416a30be2e3812c5fddd283f05e59c";
+
+    const I18N = {
+      ar: {
+        dir: "rtl", lang: "ar", btn: "EN",
+        title: "KOFF — تقديم الأعمال (المقيمون في مصر فقط)",
+        brand: "KOFF • النسخة الأولى", backBtn: "صفحة المهرجان",
+        egyptNotice: 'تنبيه: هذه الصفحة مخصصة <strong>للمقيمين في مصر فقط</strong>. إذا لم تكن مقيمًا في مصر، يُرجى التوجه لتقديم فيلمك عبر <a href="https://filmfreeway.com/KemetOnlineFilmFestival" target="_blank" rel="noopener">صفحة المهرجان على FilmFreeway</a>.',
+        formHeading: "استمارة تقديم الفيلم — النسخة الأولى",
+        lblPhone: "رقم الموبايل / واتساب", lblEmail: "البريد الإلكتروني",
+        lblInstagram: "حساب إنستجرام", lblFacebook: "حساب فيسبوك (اختياري)",
+        lblSubmitterName: "اسم مقدم الفيلم", lblRole: "صفته بالعمل",
+        optRoleEmpty: "اختر الصفة...", optRoleDir: "مخرج العمل", optRoleProd: "المنتج", optRoleDist: "موزع", optRoleOther: "أخرى",
+        lblRoleOther: "اذكر صفتك بالعمل", lblTitleEn: "اسم الفيلم باللغة الإنجليزية", lblTitleOrig: "اسم الفيلم الأصلي (إن وجد)",
+        lblDirectorAr: "اسم المخرج (بالعربية)", lblDirectorEn: "اسم المخرج (بالإنجليزية)",
+        lblGenre: "نوع الفيلم (الأفلام القصيرة فقط)", optGenreEmpty: "اختر نوع الفيلم...",
+        gDrama: "دراما", gFantasy: "فانتازيا", gRomance: "رومانسي", gComedy: "كوميدي", gAnimation: "أنيميشن",
+        gSciFi: "خيال علمي", gThriller: "إثارة", gMystery: "غموض", gHorror: "رعب", gAction: "أكشن", gExp: "تجريبي",
+        lblCountries: "بلد تصوير الفيلم (يمكن اختيار أكثر من بلد)",
+        lblPoster: "بوستر الفيلم الرسمي", lblStills: "صور Stills من الفيلم (حد أدنى 3 صور)",
+        lblTrailer: "لينك/رابط الفيلم أو التريلر (إن وجد)",
+        trailerSubHint: "ملاحظة: إذا لم تكن الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم، يجب أن يتضمن هذا الرابط (أو المجلد المرتبط به) ملف الترجمة الإنجليزية.",
+        lblPassword: "باسورد أكسس الفيلم (إن وجد)",
+        lblBurnedQ: "هل الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم نفسه؟",
+        optBurnEmpty: "اختر إجابة...", optBurnYes: "نعم", optBurnNo: "لا",
+        lblCastTitle: "كاست الفيلم (عربي + إنجليزي مطلوب للأسماء والشخصيات)", addCastBtn: "+ إضافة ممثل",
+        castMemberLabel: "عضو كاست", removeBtn: "حذف",
+        phActorAr: "اسم الممثل/الممثلة (عربي)", phActorEn: "Actor / Actress Name (EN)",
+        phCharAr: "اسم الشخصية (عربي)", phCharEn: "Character Name (EN)",
+        lblPayTitle: "رسوم التقديم: 200 جنيه مصري",
+        payInstaBtn: "تحويل InstaPay (200 EGP)", payVfBtn: "محفظة فودافون كاش (200 EGP)",
+        lblReceipt: "إرفاق سكرين شوت / صورة تأكيد التحويل",
+        lblDurationConfirm: "أؤكد أن الفيلم فيلم قصير ولا تتجاوز مدته 30 دقيقة شاملًا التترات.",
+        termsLine: "بتقديم هذا الطلب، يُقر المقدم ويوافق على جميع شروط ولوائح مهرجان كيميت للأفلام القصيرة أونلاين (KOFF).",
+        submitBtn: "إرسال الطلب",
+        succTitle: "تم التقديم بنجاح",
+        succDesc: "تم استلام طلب مشاركة فيلمك في النسخة الأولى من مهرجان كيميت للأفلام القصيرة أونلاين (KOFF).",
+        succHomeBtn: "العودة إلى صفحة المهرجان",
+        uploading: "جاري رفع الصور عبر ImgBB...",
+        saving: "جاري حفظ الطلب...",
+        errRequired: "يُرجى استكمال جميع الحقول المطلوبة.",
+        errStills: "يُرجى إرفاق 3 صور Stills على الأقل.",
+        errCast: "يجب إدخال اسم الممثل واسم الشخصية بالعربي والإنجليزي لكل عضو كاست.",
+        errDuration: "يجب تأكيد أن الفيلم قصير ولا يتجاوز 30 دقيقة شاملًا التترات."
+      },
+      en: {
+        dir: "ltr", lang: "en", btn: "العربية",
+        title: "KOFF — Film Submission (Egypt Residents Only)",
+        brand: "KOFF • First Edition", backBtn: "Festival Page",
+        egyptNotice: 'Notice: This page is for <strong>residents of Egypt only</strong>. If you do not reside in Egypt, please submit via <a href="https://filmfreeway.com/KemetOnlineFilmFestival" target="_blank" rel="noopener">FilmFreeway</a>.',
+        formHeading: "Film Submission Form — First Edition",
+        lblPhone: "Mobile / WhatsApp Number", lblEmail: "Email Address",
+        lblInstagram: "Instagram Handle / URL", lblFacebook: "Facebook Profile (Optional)",
+        lblSubmitterName: "Submitter Name", lblRole: "Role in the Film",
+        optRoleEmpty: "Select role...", optRoleDir: "Director", optRoleProd: "Producer", optRoleDist: "Distributor", optRoleOther: "Other",
+        lblRoleOther: "Specify Your Role", lblTitleEn: "Film Title (English)", lblTitleOrig: "Original Film Title (if any)",
+        lblDirectorAr: "Director Name (Arabic)", lblDirectorEn: "Director Name (English)",
+        lblGenre: "Film Genre (Short Films Only)", optGenreEmpty: "Select genre...",
+        gDrama: "Drama", gFantasy: "Fantasy", gRomance: "Romance", gComedy: "Comedy", gAnimation: "Animation",
+        gSciFi: "Sci-Fi", gThriller: "Thriller", gMystery: "Mystery", gHorror: "Horror", gAction: "Action", gExp: "Experimental",
+        lblCountries: "Filming Country (select one or more)",
+        lblPoster: "Official Film Poster", lblStills: "Film Stills (minimum 3 images)",
+        lblTrailer: "Film or Trailer Link (if any)",
+        trailerSubHint: "Note: If English subtitles are not burned into the film, this link (or its linked folder) must include the English subtitle file.",
+        lblPassword: "Film Access Password (if any)",
+        lblBurnedQ: "Are English subtitles burned into the film itself?",
+        optBurnEmpty: "Select answer...", optBurnYes: "Yes", optBurnNo: "No",
+        lblCastTitle: "Film Cast (Arabic & English required for names & characters)", addCastBtn: "+ Add Cast Member",
+        castMemberLabel: "Cast Member", removeBtn: "Remove",
+        phActorAr: "Actor/Actress Name (AR)", phActorEn: "Actor / Actress Name (EN)",
+        phCharAr: "Character Name (AR)", phCharEn: "Character Name (EN)",
+        lblPayTitle: "Submission Fee: 200 EGP",
+        payInstaBtn: "InstaPay Transfer (200 EGP)", payVfBtn: "Vodafone Cash Wallet (200 EGP)",
+        lblReceipt: "Upload Payment Screenshot / Receipt",
+        lblDurationConfirm: "I confirm this is a short film of 30 minutes or less including credits.",
+        termsLine: "By submitting this application, the submitter agrees to all terms and rules of Kemet Online Film Festival (KOFF).",
+        submitBtn: "Submit Film",
+        succTitle: "Submission Received",
+        succDesc: "Your short film submission for Kemet Online Film Festival (KOFF) — First Edition has been received.",
+        succHomeBtn: "Back to Festival Page",
+        uploading: "Uploading images to ImgBB...",
+        saving: "Saving submission...",
+        errRequired: "Please complete all required fields.",
+        errStills: "Please upload at least 3 still images.",
+        errCast: "Actor and character names in both Arabic and English are required for each cast member.",
+        errDuration: "You must confirm that the film is 30 minutes or less including credits."
+      }
+    };
+
+    let lang = "ar";
+    const $ = (id) => document.getElementById(id);
+
+    async function uploadToImgBB(file) {
+      const fd = new FormData();
+      fd.append("image", file);
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
+        method: "POST",
+        body: fd
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.data?.url) {
+        throw new Error(json.error?.message || "ImgBB upload failed");
+      }
+      return json.data.url;
+    }
+
+    function addCastRow() {
+      const t = I18N[lang];
+      const idx = $("castContainer").children.length + 1;
+      const box = document.createElement("div");
+      box.className = "cast-card";
+      box.innerHTML = `
+        <div class="cast-head">
+          <span>${t.castMemberLabel} #${idx}</span>
+          <button type="button" class="btn btn-sm remove-cast">${t.removeBtn}</button>
+        </div>
+        <div class="grid-2">
+          <input type="text" class="cast-actor-ar" placeholder="${t.phActorAr}" required />
+          <input type="text" class="cast-actor-en" dir="ltr" placeholder="${t.phActorEn}" required />
+          <input type="text" class="cast-char-ar" placeholder="${t.phCharAr}" required />
+          <input type="text" class="cast-char-en" dir="ltr" placeholder="${t.phCharEn}" required />
+        </div>
+      `;
+      box.querySelector(".remove-cast").onclick = () => box.remove();
+      $("castContainer").appendChild(box);
+    }
+
+    function applyLang() {
+      const t = I18N[lang];
+      document.documentElement.dir = t.dir;
+      document.documentElement.lang = t.lang;
+      document.title = t.title;
+      $("langBtn").textContent = t.btn;
+      $("egyptNotice").innerHTML = t.egyptNotice;
+      Object.entries(t).forEach(([k, v]) => {
+        if (["egyptNotice","dir","lang","btn","title","uploading","saving","castMemberLabel","removeBtn"].includes(k) || k.startsWith("err") || k.startsWith("ph")) return;
+        const el = $(k);
+        if (el) el.textContent = v;
+      });
+      document.querySelectorAll(".cast-actor-ar").forEach(i => i.placeholder = t.phActorAr);
+      document.querySelectorAll(".cast-actor-en").forEach(i => i.placeholder = t.phActorEn);
+      document.querySelectorAll(".cast-char-ar").forEach(i => i.placeholder = t.phCharAr);
+      document.querySelectorAll(".cast-char-en").forEach(i => i.placeholder = t.phCharEn);
+    }
+
+    $("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
+    $("gateYesBtn").onclick = () => $("gateBlocked").classList.remove("hidden");
+    $("gateNoBtn").onclick = () => {
+      $("gateView").classList.add("hidden");
+      $("submitForm").classList.remove("hidden");
+    };
+    $("submitterRole").onchange = () => {
+      $("roleOtherWrap").classList.toggle("hidden", $("submitterRole").value !== "other");
+    };
+    $("addCastBtn").onclick = addCastRow;
+
+    addCastRow();
+    applyLang();
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    $("submitForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const t = I18N[lang];
+      $("formError").textContent = "";
+      $("progressMsg").textContent = "";
+
+      const countries = Array.from($("filmingCountries").selectedOptions).map(o => o.value);
+      const posterFile = $("posterFile").files[0];
+      const stillsFiles = Array.from($("stillsFiles").files);
+      const receiptFile = $("receiptFile").files[0];
+      const burnedVal = $("burnedSubAnswer").value;
+
+      if (!$("contactPhone").value.trim() || !$("contactEmail").value.trim() || !$("contactInstagram").value.trim() ||
+          !$("submitterName").value.trim() || !$("submitterRole").value || !$("filmTitleEn").value.trim() ||
+          !$("directorNameAr").value.trim() || !$("directorNameEn").value.trim() ||
+          !$("filmGenre").value || !burnedVal || countries.length === 0 || !posterFile || !receiptFile) {
+        $("formError").textContent = t.errRequired;
+        return;
+      }
+      if ($("submitterRole").value === "other" && !$("roleOtherText").value.trim()) {
+        $("formError").textContent = t.errRequired;
+        return;
+      }
+      if (stillsFiles.length < 3) {
+        $("formError").textContent = t.errStills;
+        return;
+      }
+
+      const castRows = Array.from(document.querySelectorAll(".cast-card"));
+      if (castRows.length === 0) {
+        $("formError").textContent = t.errCast;
+        return;
+      }
+      const cast = [];
+      for (const r of castRows) {
+        const actorAr = r.querySelector(".cast-actor-ar").value.trim();
+        const actorEn = r.querySelector(".cast-actor-en").value.trim();
+        const charAr = r.querySelector(".cast-char-ar").value.trim();
+        const charEn = r.querySelector(".cast-char-en").value.trim();
+        if (!actorAr || !actorEn || !charAr || !charEn) {
+          $("formError").textContent = t.errCast;
+          return;
+        }
+        cast.push({ actorAr, actorEn, charAr, charEn });
+      }
+
+      if (!$("durationConfirm").checked) {
+        $("formError").textContent = t.errDuration;
+        return;
+      }
+
+      try {
+        $("submitBtn").disabled = true;
+        $("progressMsg").textContent = t.uploading;
+
+        const posterUrl = await uploadToImgBB(posterFile);
+        const receiptUrl = await uploadToImgBB(receiptFile);
+        const stillsUrls = [];
+        for (const f of stillsFiles) {
+          stillsUrls.push(await uploadToImgBB(f));
+        }
+
+        $("progressMsg").textContent = t.saving;
+
+        const payload = {
+          phone: $("contactPhone").value.trim(),
+          email: $("contactEmail").value.trim(),
+          instagram: $("contactInstagram").value.trim(),
+          facebook: $("contactFacebook").value.trim(),
+          submitterName: $("submitterName").value.trim(),
+          role: $("submitterRole").value,
+          roleOther: $("submitterRole").value === "other" ? $("roleOtherText").value.trim() : "",
+          filmTitle: $("filmTitleEn").value.trim(),
+          originalTitle: $("filmTitleOrig").value.trim(),
+          directorName: $("directorNameAr").value.trim(),
+          directorNameEn: $("directorNameEn").value.trim(),
+          genre: $("filmGenre").value,
+          filmingCountries: countries,
+          posterUrl,
+          stillsUrls,
+          trailerUrl: $("trailerUrl").value.trim(),
+          filmPassword: $("filmPassword").value.trim(),
+          englishSubtitlesBurnedIn: burnedVal === "yes",
+          cast,
+          feeEgp: 200,
+          paymentReceiptUrl: receiptUrl,
+          under30MinConfirmed: true,
+          residency: "EG",
+          filmfreewaySubmitted: false,
+          status: "pending",
+          createdAt: serverTimestamp()
+        };
+
+        await addDoc(collection(db, "koff_submissions"), payload);
+        $("progressMsg").textContent = "";
+        $("submitForm").classList.add("hidden");
+        $("successView").classList.remove("hidden");
+      } catch (err) {
+        $("submitBtn").disabled = false;
+        $("progressMsg").textContent = "";
+        $("formError").textContent = err.message || "Submission error.";
+      }
+    };
+  </script>
+</body>
+</html>

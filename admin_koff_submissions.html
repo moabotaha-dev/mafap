@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOFF Admin — Submissions Review</title>
+  <link rel="icon" type="image/jpeg" href="koff_logo.jpg" />
+  <link rel="shortcut icon" href="koff_logo.jpg" />
+  <link rel="apple-touch-icon" href="koff_logo.jpg" />
+  <meta property="og:image" content="koff_logo.jpg" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#06070a; --surface:#0e121c; --surface-2:#161c2b; --ink:#f5f2eb; --muted:#9ea4b2; --gold:#d4af6a; --line:rgba(245,242,235,.12); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Cairo", system-ui, sans-serif; }
+    a { color: var(--gold); }
+    .wrap { max-width: 1220px; margin: 28px auto 72px; padding: 0 18px; display: grid; gap: 22px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+    .btn { padding: 9px 15px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer; }
+    .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+    .film-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      overflow: hidden; cursor: pointer; transition: .2s ease; display: grid;
+    }
+    .film-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .film-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; background: #000; }
+    .film-meta { padding: 14px; display: grid; gap: 4px; }
+    .film-title { font-family: "Cormorant Garamond", serif; font-size: 22px; font-weight: 700; color: var(--gold); }
+    .film-dir { font-size: 13px; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal {
+      width: 100%; max-width: 920px; max-height: 90vh; overflow: auto;
+      background: var(--surface); border: 1px solid rgba(212,175,106,.4); border-radius: 12px; padding: 24px; display: grid; gap: 16px;
+    }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .kv { background: var(--surface-2); border: 1px solid var(--line); padding: 10px 12px; border-radius: 6px; font-size: 13px; }
+    .kv strong { color: var(--gold); display: block; margin-bottom: 3px; }
+    .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .thumbs img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" id="loginCard" style="max-width:430px;margin:56px auto;width:100%;display:grid;gap:12px;">
+      <h2 style="margin:0;">دخول أدمن تقديمات KOFF</h2>
+      <input id="emailInput" type="email" placeholder="Email" style="padding:11px;background:#090b12;color:#fff;border:1px solid var(--line);" />
+      <input id="passInput" type="password" placeholder="Password" style="padding:11px;background:#090b12;color:#fff;border:1px solid var(--line);" />
+      <button class="btn btn-gold" id="loginBtn" type="button">تسجيل الدخول</button>
+      <div id="loginErr" style="color:#fca5a5;font-size:13px;"></div>
+    </section>
+
+    <div id="dashView" class="hidden" style="display:grid;gap:20px;">
+      <div class="top">
+        <div>
+          <h2 style="margin:0;">تقديمات KOFF المحلية (مصر)</h2>
+          <span id="adminMail" style="color:var(--muted);font-size:13px;"></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="koff.html">koff.html</a>
+          <a class="btn" href="admin_koff.html">admin_koff.html</a>
+          <button class="btn" id="logoutBtn" type="button">خروج</button>
+        </div>
+      </div>
+
+      <div class="grid-cards" id="cardsGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="detailModal">
+    <div class="modal">
+      <div class="top">
+        <h3 style="margin:0;color:var(--gold);" id="modalTitle"></h3>
+        <button class="btn" id="closeModalBtn" type="button">إغلاق</button>
+      </div>
+      <div class="kv-grid" id="modalFields"></div>
+      <div>
+        <strong style="color:var(--gold);display:block;margin-bottom:8px;">الكاست (AR / EN)</strong>
+        <div class="kv-grid" id="modalCast"></div>
+      </div>
+      <div>
+        <strong style="color:var(--gold);display:block;margin-bottom:8px;">الملفات والصور (اضغط لفتح أي ملف)</strong>
+        <div class="thumbs" id="modalFiles"></div>
+      </div>
+      <div class="top">
+        <select id="statusSelect" style="padding:9px;background:#090b12;color:#fff;border:1px solid var(--line);">
+          <option value="pending">pending</option>
+          <option value="accepted">accepted</option>
+          <option value="rejected">rejected</option>
+        </select>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-gold" id="saveStatusBtn" type="button">حفظ الحالة</button>
+          <button class="btn" id="deleteSubBtn" type="button" style="border-color:#ef4444;color:#fca5a5;">حذف الطلب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let items = [];
+    let currentItem = null;
+    const $ = (id) => document.getElementById(id);
+
+    function fmtDate(ts) {
+      if (!ts) return "—";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleString("ar-EG", { dateStyle: "full", timeStyle: "medium" });
+    }
+
+    function renderCards() {
+      const grid = $("cardsGrid");
+      grid.innerHTML = "";
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "film-card";
+        card.innerHTML = `
+          <img src="${item.posterUrl || "koff_logo.jpg"}" alt="${item.filmTitle || ""}" />
+          <div class="film-meta">
+            <div class="film-title">${item.filmTitle || "Untitled"}</div>
+            <div class="film-dir">${item.directorNameEn || item.directorName || ""}</div>
+          </div>
+        `;
+        card.onclick = () => openModal(item);
+        grid.appendChild(card);
+      });
+    }
+
+    function openModal(item) {
+      currentItem = item;
+      $("modalTitle").textContent = `${item.filmTitle || ""} — ${item.directorNameEn || ""}`;
+      $("statusSelect").value = item.status || "pending";
+
+      const fields = [
+        ["وقت الإرسال", fmtDate(item.createdAt)],
+        ["اسم الفيلم (EN)", item.filmTitle || "—"],
+        ["الاسم الأصلي", item.originalTitle || "—"],
+        ["المخرج (AR)", item.directorName || "—"],
+        ["المخرج (EN)", item.directorNameEn || "—"],
+        ["مقدم الفيلم", item.submitterName || "—"],
+        ["الصفة", item.role === "other" ? `أخرى: ${item.roleOther || ""}` : (item.role || "—")],
+        ["الموبايل / واتساب", item.phone || "—"],
+        ["البريد الإلكتروني", item.email || "—"],
+        ["إنستجرام", item.instagram || "—"],
+        ["فيسبوك", item.facebook || "—"],
+        ["النوع", item.genre || "—"],
+        ["بلدان التصوير", (item.filmingCountries || []).join(", ") || "—"],
+        ["رابط التريلر", item.trailerUrl ? `<a href="${item.trailerUrl}" target="_blank" rel="noopener">${item.trailerUrl}</a>` : "—"],
+        ["باسورد الفيلم", item.filmPassword || "—"],
+        ["ملف الترجمة", item.subtitleFileName || "لم يُرفق"],
+        ["ترجمة مدمجة Burned-in", item.englishSubtitlesBurnedIn === null ? "مرفق ملف" : (item.englishSubtitlesBurnedIn ? "نعم" : "لا")],
+        ["الرسوم", `${item.feeEgp || 200} EGP`],
+        ["مدة ≤ 30 دقيقة", item.under30MinConfirmed ? "نعم" : "لا"],
+        ["الحالة", item.status || "pending"]
+      ];
+
+      $("modalFields").innerHTML = fields.map(([k, v]) => `<div class="kv"><strong>${k}</strong><div>${v}</div></div>`).join("");
+
+      $("modalCast").innerHTML = (item.cast || []).map((c, i) => `
+        <div class="kv">
+          <strong>#${i + 1}</strong>
+          <div>AR: ${c.actorAr || ""} — ${c.charAr || ""}</div>
+          <div dir="ltr">EN: ${c.actorEn || ""} — ${c.charEn || ""}</div>
+        </div>
+      `).join("") || `<div class="kv">—</div>`;
+
+      const files = [];
+      if (item.posterUrl) files.push({ label: "Poster", url: item.posterUrl });
+      if (item.paymentReceiptUrl) files.push({ label: "Payment Receipt", url: item.paymentReceiptUrl });
+      (item.stillsUrls || []).forEach((u, i) => files.push({ label: `Still ${i + 1}`, url: u }));
+
+      $("modalFiles").innerHTML = files.map(f => `
+        <a href="${f.url}" target="_blank" rel="noopener" style="display:grid;gap:4px;text-align:center;">
+          <img src="${f.url}" alt="${f.label}" />
+          <span style="font-size:12px;">${f.label}</span>
+        </a>
+      `).join("");
+
+      $("detailModal").classList.remove("hidden");
+    }
+
+    $("closeModalBtn").onclick = () => $("detailModal").classList.add("hidden");
+    $("saveStatusBtn").onclick = async () => {
+      if (!currentItem) return;
+      await updateDoc(doc(db, "koff_submissions", currentItem.id), { status: $("statusSelect").value });
+      $("detailModal").classList.add("hidden");
+    };
+    $("deleteSubBtn").onclick = async () => {
+      if (!currentItem) return;
+      await deleteDoc(doc(db, "koff_submissions", currentItem.id));
+      $("detailModal").classList.add("hidden");
+    };
+
+    $("loginBtn").onclick = async () => {
+      $("loginErr").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, $("emailInput").value.trim(), $("passInput").value);
+      } catch (e) {
+        $("loginErr").textContent = e.message || "Login failed";
+      }
+    };
+    $("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        $("loginCard").classList.add("hidden");
+        $("dashView").classList.remove("hidden");
+        $("adminMail").textContent = user.email || "";
+        const q = query(collection(db, "koff_submissions"), orderBy("createdAt", "desc"));
+        onSnapshot(q, (snap) => {
+          items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderCards();
+        });
+      } else {
+        $("dashView").classList.add("hidden");
+        $("loginCard").classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
