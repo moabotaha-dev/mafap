@@ -232,6 +232,7 @@
           <div class="frame-img"><img src="${x.mainPhotoUrl || ""}" alt="${x.fullName || ""}" loading="lazy" /></div>
           <div class="frame-name">${x.fullName || "—"}</div>
           <div class="frame-meta">${x.gender === "female" ? "أنثى" : "ذكر"} · ${natName(x.nationality)} · ${x.birthYear || "—"}</div>
+          <div class="frame-meta">${x.height || "—"} · ${x.weight || "—"}</div>
           <span class="frame-flag ${x.boundaryMode === "limited" ? "flag-lim" : "flag-open"}">
             ${x.boundaryMode === "limited" ? "تحفظات" : "منفتح"}
           </span>
@@ -253,7 +254,7 @@
           <button class="btn" id="closeD">إغلاق</button>
         </div>
         <div class="frame-meta" style="margin-top:4px;">
-          ${x.gender === "female" ? "أنثى" : "ذكر"} · ${natName(x.nationality)} · مواليد ${x.birthYear || "—"} · <span dir="ltr">${x.phone || "—"}</span> · ${fmt(x.createdAt)}
+          ${x.gender === "female" ? "أنثى" : "ذكر"} · ${natName(x.nationality)} · مواليد ${x.birthYear || "—"} · الطول: ${x.height || "—"} · الوزن: ${x.weight || "—"} · <span dir="ltr">${x.phone || "—"}</span> · ${fmt(x.createdAt)}
         </div>
         <div class="frame-meta" style="margin-top:4px; color:var(--gold);">اللغات: ${langs}</div>
         <div class="dossier-photos">

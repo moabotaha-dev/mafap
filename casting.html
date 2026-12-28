@@ -128,8 +128,8 @@
       color: var(--ink); cursor: pointer; font-size: 13px;
     }
 
-    .alert-age {
-      margin-top: 10px; padding: 10px 12px;
+    .alert-inline {
+      margin-top: 8px; padding: 8px 12px;
       border-inline-start: 2px solid var(--danger);
       background: rgba(217, 83, 79, 0.08); color: #f3a6a4; font-size: 12px; display: none;
     }
@@ -192,7 +192,19 @@
           <div class="field">
             <label for="birthYear" id="lBirth">سنة الميلاد *</label>
             <input id="birthYear" type="number" min="1940" max="2026" placeholder="1998" required />
-            <div class="alert-age" id="ageAlert"></div>
+            <div class="alert-inline" id="ageAlert"></div>
+          </div>
+          <div class="field">
+            <label for="height" id="lHeight">الطول *</label>
+            <input id="height" type="text" placeholder="مثال: 175 سم" required />
+            <div class="note" id="nHeight">اكتب الرقم متبوعاً بوحدة سم أو cm (مثال: 175 سم).</div>
+            <div class="alert-inline" id="heightAlert"></div>
+          </div>
+          <div class="field">
+            <label for="weight" id="lWeight">الوزن *</label>
+            <input id="weight" type="text" placeholder="مثال: 72 كجم" required />
+            <div class="note" id="nWeight">اكتب الرقم متبوعاً بوحدة كجم أو kg (مثال: 72 كجم).</div>
+            <div class="alert-inline" id="weightAlert"></div>
           </div>
           <div class="field">
             <label for="phone" id="lPhone">رقم الموبايل / واتساب *</label>
@@ -347,6 +359,9 @@
       { key: "Italian", ar: "الإيطالية", en: "Italian" }
     ];
 
+    const HEIGHT_RE = /^\s*\d+(?:\.\d+)?\s*(سم|cm)\s*$/i;
+    const WEIGHT_RE = /^\s*\d+(?:\.\d+)?\s*(كجم|kg)\s*$/i;
+
     const COPY = {
       ar: {
         lang: "EN", title: "ملف التقديم للكاستنج",
@@ -354,6 +369,10 @@
         s1: "الهوية والتواصل", name: "الاسم الكامل أو اسم الشهرة *", gender: "النوع *",
         genDef: "اختر", male: "ذكر", female: "أنثى",
         nat: "الجنسية *", natDef: "اختر الجنسية", natSearchPh: "ابحث عن الدولة...",
+        height: "الطول *", heightPh: "مثال: 175 سم", nHeight: "اكتب الرقم متبوعاً بوحدة سم أو cm (مثال: 175 سم).",
+        heightErr: "اكتب الطول بصيغة صحيحة: رقم وبعده كلمة سم أو cm (مثال: 175 سم).",
+        weight: "الوزن *", weightPh: "مثال: 72 كجم", nWeight: "اكتب الرقم متبوعاً بوحدة كجم أو kg (مثال: 72 كجم).",
+        weightErr: "اكتب الوزن بصيغة صحيحة: رقم وبعده كلمة كجم أو kg (مثال: 72 كجم).",
         langs: "اللغات التي تجيدها *",
         extraLangsPh: "لغات أخرى (مثال: الإسبانية، التركية، الإيطالية)",
         nLangs: "اختر اللغات المتقنة ويمكنك إضافة لغات أخرى مفصولة بفاصلة.",
@@ -372,7 +391,7 @@
         ageStamp: (a, b) => `المواليد المقبولة: ${a} — ${b}`,
         ageErr: (a, b) => `التقديم متاح لمواليد ${a} إلى ${b} فقط. تم إيقاف الإرسال.`,
         missingPrefix: "يرجى استكمال الحقول التالية: ",
-        fieldNames: { fullName: "الاسم", gender: "النوع", nationality: "الجنسية", languages: "اللغات", phone: "الموبايل", birthYear: "سنة الميلاد", instagramUrl: "إنستغرام", bio: "النبذة", mainPhoto: "الصورة الأساسية" },
+        fieldNames: { fullName: "الاسم", gender: "النوع", nationality: "الجنسية", height: "الطول", weight: "الوزن", languages: "اللغات", phone: "الموبايل", birthYear: "سنة الميلاد", instagramUrl: "إنستغرام", bio: "النبذة", mainPhoto: "الصورة الأساسية" },
         done: "تم استلام ملفك بنجاح.", fail: "تعذر الإرسال، حاول مرة أخرى."
       },
       en: {
@@ -381,6 +400,10 @@
         s1: "Identity & Contact", name: "Full or Stage Name *", gender: "Gender *",
         genDef: "Select", male: "Male", female: "Female",
         nat: "Nationality *", natDef: "Select nationality", natSearchPh: "Search country...",
+        height: "Height *", heightPh: "e.g., 175 cm", nHeight: "Enter a number followed by cm or سم (e.g., 175 cm).",
+        heightErr: "Enter height as a number followed by cm or سم (e.g., 175 cm).",
+        weight: "Weight *", weightPh: "e.g., 72 kg", nWeight: "Enter a number followed by kg or كجم (e.g., 72 kg).",
+        weightErr: "Enter weight as a number followed by kg or كجم (e.g., 72 kg).",
         langs: "Languages Spoken *",
         extraLangsPh: "Other languages (e.g., Spanish, Turkish, Italian)",
         nLangs: "Select spoken languages and add others separated by commas.",
@@ -399,7 +422,7 @@
         ageStamp: (a, b) => `Eligible Years: ${a} — ${b}`,
         ageErr: (a, b) => `Open for birth years ${a} to ${b} only. Submission locked.`,
         missingPrefix: "Please complete: ",
-        fieldNames: { fullName: "Name", gender: "Gender", nationality: "Nationality", languages: "Languages", phone: "Phone", birthYear: "Birth Year", instagramUrl: "Instagram", bio: "Bio", mainPhoto: "Primary Photo" },
+        fieldNames: { fullName: "Name", gender: "Gender", nationality: "Nationality", height: "Height", weight: "Weight", languages: "Languages", phone: "Phone", birthYear: "Birth Year", instagramUrl: "Instagram", bio: "Bio", mainPhoto: "Primary Photo" },
         done: "Dossier submitted.", fail: "Submission failed. Try again."
       }
     };
@@ -446,6 +469,8 @@
       set("s1", c.s1); set("lName", c.name); set("lGender", c.gender);
       set("oGenDef", c.genDef); set("oMale", c.male); set("oFemale", c.female);
       set("lNat", c.nat); document.getElementById("natSearch").placeholder = c.natSearchPh;
+      set("lHeight", c.height); document.getElementById("height").placeholder = c.heightPh; set("nHeight", c.nHeight);
+      set("lWeight", c.weight); document.getElementById("weight").placeholder = c.weightPh; set("nWeight", c.nWeight);
       set("lLangs", c.langs); set("nLangs", c.nLangs);
       document.getElementById("extraLangs").placeholder = c.extraLangsPh;
       set("lPhone", c.phone); set("nPhone", c.nPhone);
@@ -459,6 +484,26 @@
       renderNationalities();
       renderLangChecks();
       checkAge();
+    }
+
+    function checkHeight() {
+      const val = document.getElementById("height").value.trim();
+      const el = document.getElementById("heightAlert");
+      if (!val) { el.style.display = "none"; return false; }
+      const ok = HEIGHT_RE.test(val);
+      el.textContent = ok ? "" : COPY[lang].heightErr;
+      el.style.display = ok ? "none" : "block";
+      return ok;
+    }
+
+    function checkWeight() {
+      const val = document.getElementById("weight").value.trim();
+      const el = document.getElementById("weightAlert");
+      if (!val) { el.style.display = "none"; return false; }
+      const ok = WEIGHT_RE.test(val);
+      el.textContent = ok ? "" : COPY[lang].weightErr;
+      el.style.display = ok ? "none" : "block";
+      return ok;
     }
 
     function checkAge() {
@@ -512,6 +557,8 @@
 
     document.getElementById("natSearch").addEventListener("input", renderNationalities);
     document.getElementById("nationality").addEventListener("change", (e) => { selectedNat = e.target.value; });
+    document.getElementById("height").addEventListener("input", checkHeight);
+    document.getElementById("weight").addEventListener("input", checkWeight);
     document.getElementById("langBtn").onclick = () => {
       lang = lang === "ar" ? "en" : "ar";
       localStorage.setItem("mafap_casting_lang", lang);
@@ -545,6 +592,8 @@
       const fullName = document.getElementById("fullName").value.trim();
       const gender = document.getElementById("gender").value;
       const nationality = document.getElementById("nationality").value || selectedNat;
+      const height = document.getElementById("height").value.trim();
+      const weight = document.getElementById("weight").value.trim();
       const checkedLangs = Array.from(document.querySelectorAll('#langChecks input[type="checkbox"]:checked')).map(i => i.value);
       const extraLangs = document.getElementById("extraLangs").value.split(",").map(s => s.trim()).filter(Boolean);
       const languages = Array.from(new Set([...checkedLangs, ...extraLangs]));
@@ -561,6 +610,8 @@
       if (!fullName) missing.push(c.fieldNames.fullName);
       if (!gender) missing.push(c.fieldNames.gender);
       if (!nationality) missing.push(c.fieldNames.nationality);
+      if (!height || !HEIGHT_RE.test(height)) { missing.push(c.fieldNames.height); checkHeight(); }
+      if (!weight || !WEIGHT_RE.test(weight)) { missing.push(c.fieldNames.weight); checkWeight(); }
       if (!languages.length) missing.push(c.fieldNames.languages);
       if (!phone) missing.push(c.fieldNames.phone);
       if (!birthYear) missing.push(c.fieldNames.birthYear);
@@ -583,7 +634,7 @@
         for (const f of extraFiles) extraPhotoUrls.push(await uploadImgBB(f));
 
         await addDoc(collection(db, "casting_submissions"), {
-          fullName, gender, nationality, languages, phone, birthYear,
+          fullName, gender, nationality, height, weight, languages, phone, birthYear,
           instagramUrl, showreelUrl, websiteUrl, bio, boundaryMode, boundaryNotes,
           mainPhotoUrl, extraPhotoUrls, status: "new", adminNote: "",
           submittedLang: lang, createdAt: serverTimestamp()
@@ -593,6 +644,8 @@
         document.getElementById("natSearch").value = ""; paintGallery();
         document.getElementById("mainPreview").style.display = "none";
         document.getElementById("boundaryWrap").classList.add("hidden");
+        document.getElementById("heightAlert").style.display = "none";
+        document.getElementById("weightAlert").style.display = "none";
         renderNationalities(); renderLangChecks();
         fb.textContent = c.done; fb.className = "feedback ok";
       } catch (err) {
