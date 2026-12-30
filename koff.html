@@ -356,9 +356,9 @@
       localSubmitUrl: "submit_koff.html",
       localSubmissionsOpen: true,
       days: {
-        1: { date: "", status: "upcoming" },
-        2: { date: "", status: "upcoming" },
-        3: { date: "", status: "upcoming" }
+        1: { dateAr: "", dateEn: "", date: "", status: "upcoming" },
+        2: { dateAr: "", dateEn: "", date: "", status: "upcoming" },
+        3: { dateAr: "", dateEn: "", date: "", status: "upcoming" }
       }
     };
 
@@ -410,8 +410,9 @@
       }
 
       [1, 2, 3].forEach((n) => {
-        const d = (cfg.days && cfg.days[n]) || { date: "", status: "upcoming" };
-        document.getElementById(`d${n}Date`).textContent = d.date || "—";
+        const d = (cfg.days && cfg.days[n]) || { dateAr: "", dateEn: "", date: "", status: "upcoming" };
+        const dayDate = lang === "ar" ? (d.dateAr || d.date || "") : (d.dateEn || d.date || "");
+        document.getElementById(`d${n}Date`).textContent = dayDate || "—";
         const pill = document.getElementById(`d${n}Status`);
         pill.textContent = t.statusMap[d.status] || t.statusMap.upcoming;
         pill.className = "status-pill " + (d.status === "live" ? "status-live" : d.status === "replay" ? "status-replay" : "");

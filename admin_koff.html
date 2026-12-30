@@ -66,7 +66,8 @@
       <section class="card">
         <h3 style="margin:0;">اليوم الأول — الافتتاح والاختيار الرسمي</h3>
         <div class="grid-2">
-          <label>التاريخ <input id="d1Date" type="text" placeholder="مثال: 15 يناير 2027" /></label>
+          <label>التاريخ (بالعربية) <input id="d1DateAr" type="text" placeholder="مثال: 20 يناير 2027" /></label>
+          <label>التاريخ (بالإنجليزية) <input id="d1DateEn" type="text" dir="ltr" placeholder="Example: January 20, 2027" /></label>
           <label>الحالة
             <select id="d1Status">
               <option value="upcoming">upcoming</option>
@@ -84,7 +85,8 @@
       <section class="card">
         <h3 style="margin:0;">اليوم الثاني — الترشيحات والتريلرات</h3>
         <div class="grid-2">
-          <label>التاريخ <input id="d2Date" type="text" /></label>
+          <label>التاريخ (بالعربية) <input id="d2DateAr" type="text" placeholder="مثال: 21 يناير 2027" /></label>
+          <label>التاريخ (بالإنجليزية) <input id="d2DateEn" type="text" dir="ltr" placeholder="Example: January 21, 2027" /></label>
           <label>الحالة
             <select id="d2Status">
               <option value="upcoming">upcoming</option>
@@ -102,7 +104,8 @@
       <section class="card">
         <h3 style="margin:0;">اليوم الثالث — الختام وإعلان الجوائز</h3>
         <div class="grid-2">
-          <label>التاريخ <input id="d3Date" type="text" /></label>
+          <label>التاريخ (بالعربية) <input id="d3DateAr" type="text" placeholder="مثال: 22 يناير 2027" /></label>
+          <label>التاريخ (بالإنجليزية) <input id="d3DateEn" type="text" dir="ltr" placeholder="Example: January 22, 2027" /></label>
           <label>الحالة
             <select id="d3Status">
               <option value="upcoming">upcoming</option>
@@ -143,7 +146,8 @@
       $("localOpen").checked = data.localSubmissionsOpen !== false;
       [1, 2, 3].forEach(n => {
         const d = (data.days && data.days[n]) || {};
-        $(`d${n}Date`).value = d.date || "";
+        $(`d${n}DateAr`).value = d.dateAr || d.date || "";
+        $(`d${n}DateEn`).value = d.dateEn || d.date || "";
         $(`d${n}Status`).value = d.status || "upcoming";
         $(`d${n}LiveAr`).value = d.liveAr || "";
         $(`d${n}LiveEn`).value = d.liveEn || "";
@@ -187,10 +191,14 @@
         days: {}
       };
       [1, 2, 3].forEach(n => {
+        const dateAr = $(`d${n}DateAr`).value.trim();
+        const dateEn = $(`d${n}DateEn`).value.trim();
         payload.days[n] = {
           labelAr: n === 1 ? "اليوم الأول: الافتتاح" : n === 2 ? "اليوم الثاني: الترشيحات والتريلرات" : "اليوم الثالث: الختام والجوائز",
           labelEn: n === 1 ? "Day 1: Opening" : n === 2 ? "Day 2: Nominees & Trailers" : "Day 3: Closing & Awards",
-          date: $(`d${n}Date`).value.trim(),
+          dateAr,
+          dateEn,
+          date: dateAr || dateEn,
           status: $(`d${n}Status`).value,
           liveAr: $(`d${n}LiveAr`).value.trim(),
           liveEn: $(`d${n}LiveEn`).value.trim(),
