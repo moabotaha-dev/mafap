@@ -147,9 +147,14 @@
     footer {
       border-top: 1px solid var(--line); max-width: 1280px; margin: 0 auto;
       padding: 32px clamp(18px, 5vw, 64px) 52px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
       color: var(--muted); font-size: 13px;
     }
+    .fb-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--gold); transition: .2s ease;
+    }
+    .fb-link:hover { color: var(--ink); }
 
     @media (max-width: 920px) {
       .hero { grid-template-columns: 1fr; padding-top: 108px; }
@@ -267,6 +272,12 @@
 
   <footer>
     <span id="footLeft">Kemet Online Film Festival (KOFF) — النسخة الأولى</span>
+    <a class="fb-link" id="fbLink" href="https://www.facebook.com/kemetonlinefilmfestival" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
+      </svg>
+      <span id="fbText">صفحة المهرجان على فيسبوك</span>
+    </a>
     <span id="footRight">مصطفى ابوطه للإنتاج الفني (MAFAP)</span>
   </footer>
 
@@ -309,6 +320,7 @@
         localClosed: "التقديم المحلي مغلق حاليًا",
         awardsTag: "الجوائز الرسمية", awardsTitle: "فئات الجوائز",
         footLeft: "Kemet Online Film Festival (KOFF) — النسخة الأولى",
+        fbText: "صفحة المهرجان على فيسبوك",
         footRight: "مصطفى ابوطه للإنتاج الفني (MAFAP)",
         statusMap: { upcoming: "قريبًا", live: "مباشر الآن", replay: "متاح للتسجيل" }
       },
@@ -332,6 +344,7 @@
         localClosed: "Local Submissions Closed",
         awardsTag: "Official Honors", awardsTitle: "Award Categories",
         footLeft: "Kemet Online Film Festival (KOFF) — First Edition",
+        fbText: "Festival Facebook Page",
         footRight: "Mostafa Abotaha for Artistic Production (MAFAP)",
         statusMap: { upcoming: "UPCOMING", live: "LIVE NOW", replay: "REPLAY AVAILABLE" }
       }
@@ -372,7 +385,7 @@
         "kicker", "heroDesc", "ctaLive", "ctaSubmit",
         "progTag", "progTitle", "d1H", "d1P", "d2H", "d2P", "d3H", "d3P",
         "subTag", "subTitle", "subDesc", "subWarn",
-        "awardsTag", "awardsTitle", "footLeft", "footRight"
+        "awardsTag", "awardsTitle", "footLeft", "fbText", "footRight"
       ];
       ids.forEach((id) => {
         const el = document.getElementById(id);
