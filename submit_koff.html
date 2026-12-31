@@ -254,6 +254,10 @@
           <input type="file" id="posterFile" accept="image/*" required />
         </label>
         <label>
+          <span><span id="lblDirectorPhoto">صورة واضحة لمخرج العمل</span><span class="req">*</span></span>
+          <input type="file" id="directorPhotoFile" accept="image/*" required />
+        </label>
+        <label style="grid-column: 1 / -1;">
           <span><span id="lblStills">صور Stills من الفيلم (حد أدنى 3 صور)</span><span class="req">*</span></span>
           <input type="file" id="stillsFiles" accept="image/*" multiple required />
         </label>
@@ -396,7 +400,7 @@
         gDrama: "دراما", gFantasy: "فانتازيا", gRomance: "رومانسي", gComedy: "كوميدي", gAnimation: "أنيميشن",
         gSciFi: "خيال علمي", gThriller: "إثارة", gMystery: "غموض", gHorror: "رعب", gAction: "أكشن", gExp: "تجريبي",
         lblCountries: "بلد تصوير الفيلم (يمكن اختيار أكثر من بلد)",
-        lblPoster: "بوستر الفيلم الرسمي", lblStills: "صور Stills من الفيلم (حد أدنى 3 صور)",
+        lblPoster: "بوستر الفيلم الرسمي", lblDirectorPhoto: "صورة واضحة لمخرج العمل", lblStills: "صور Stills من الفيلم (حد أدنى 3 صور)",
         lblFilmUrl: "لينك/رابط الفيلم الكامل للمشاهدة",
         filmSubHint: "ملاحظة: إذا لم تكن الترجمة الإنجليزية مدمجة (Burned-in) داخل الفيلم، يجب أن يتضمن هذا الرابط (أو المجلد المرتبط به) ملف الترجمة الإنجليزية.",
         lblTrailer: "لينك/رابط تريلر الفيلم (إن وجد)",
@@ -455,7 +459,7 @@
         gDrama: "Drama", gFantasy: "Fantasy", gRomance: "Romance", gComedy: "Comedy", gAnimation: "Animation",
         gSciFi: "Sci-Fi", gThriller: "Thriller", gMystery: "Mystery", gHorror: "Horror", gAction: "Action", gExp: "Experimental",
         lblCountries: "Filming Country (select one or more)",
-        lblPoster: "Official Film Poster", lblStills: "Film Stills (minimum 3 images)",
+        lblPoster: "Official Film Poster", lblDirectorPhoto: "Clear Photo of the Director", lblStills: "Film Stills (minimum 3 images)",
         lblFilmUrl: "Full Film Screening Link",
         filmSubHint: "Note: If English subtitles are not burned into the film, this link (or its linked folder) must include the English subtitle file.",
         lblTrailer: "Film Trailer Link (if any)",
@@ -527,12 +531,14 @@
     function updateFeeUI() {
       const t = I18N[lang];
       const finalFee = computeFee(appliedPromo);
+      const receiptEl = $("receiptFile");
       $("lblPayTitle").textContent = t.payFeeTitle(finalFee, BASE_FEE_EGP);
       $("payInstaBtn").textContent = t.payInstaBtn(finalFee);
       $("payVfBtn").textContent = t.payVfBtn(finalFee);
       $("payLinksBox").classList.toggle("hidden", finalFee === 0);
       $("receiptLabelWrap").classList.toggle("hidden", finalFee === 0);
-      if (finalFee === 0) $("receiptFile").value = "";
+      receiptEl.required = finalFee > 0;
+      if (finalFee === 0) receiptEl.value = "";
       $("clearPromoBtn").classList.toggle("hidden", !appliedPromo);
     }
 
@@ -753,6 +759,7 @@
 
       const countries = Array.from($("filmingCountries").selectedOptions).map(o => o.value);
       const posterFile = $("posterFile").files[0];
+      const directorPhotoFile = $("directorPhotoFile").files[0];
       const stillsFiles = Array.from($("stillsFiles").files);
       const receiptFile = $("receiptFile").files[0];
       const burnedVal = $("burnedSubAnswer").value;
@@ -762,7 +769,7 @@
           !$("contactPhone").value.trim() || !$("contactEmail").value.trim() || !$("contactInstagram").value.trim() ||
           !$("filmTitleEn").value.trim() || !$("directorNameAr").value.trim() || !$("directorNameEn").value.trim() ||
           !$("filmGenre").value || !$("filmUrl").value.trim() || !burnedVal ||
-          countries.length === 0 || !posterFile || (finalFee > 0 && !receiptFile)) {
+          countries.length === 0 || !posterFile || !directorPhotoFile || (finalFee > 0 && !receiptFile)) {
         $("formError").textContent = t.errRequired;
         return;
       }
@@ -798,6 +805,7 @@
         $("progressMsg").textContent = t.uploading;
 
         const posterUrl = await uploadToImgBB(posterFile);
+        const directorPhotoUrl = await uploadToImgBB(directorPhotoFile);
         const receiptUrl = (finalFee > 0 && receiptFile) ? await uploadToImgBB(receiptFile) : "";
         const stillsUrls = [];
         for (const f of stillsFiles) {
@@ -806,16 +814,22 @@
 
         $("progressMsg").textContent = t.saving;
 
+        let promoCountUpdated = false;
         if (appliedPromo) {
-          const promoRef = doc(db, "koff_promo_codes", appliedPromo.code);
-          await runTransaction(db, async (tx) => {
-            const pSnap = await tx.get(promoRef);
-            if (!pSnap.exists()) throw new Error(t.promoInvalid);
-            const check = validatePromoDoc(appliedPromo.code, pSnap.data());
-            if (!check.ok) throw new Error(check.msg);
-            const nextCount = Number(pSnap.data().usedCount || 0) + 1;
-            tx.update(promoRef, { usedCount: nextCount });
-          });
+          try {
+            const promoRef = doc(db, "koff_promo_codes", appliedPromo.code);
+            await runTransaction(db, async (tx) => {
+              const pSnap = await tx.get(promoRef);
+              if (!pSnap.exists()) throw new Error(t.promoInvalid);
+              const check = validatePromoDoc(appliedPromo.code, pSnap.data());
+              if (!check.ok) throw new Error(check.msg);
+              const nextCount = Number(pSnap.data().usedCount || 0) + 1;
+              tx.update(promoRef, { usedCount: nextCount });
+            });
+            promoCountUpdated = true;
+          } catch (promoErr) {
+            console.warn("Promo counter update skipped:", promoErr);
+          }
         }
 
         const payload = {
@@ -834,6 +848,7 @@
           genre: $("filmGenre").value,
           filmingCountries: countries,
           posterUrl,
+          directorPhotoUrl,
           stillsUrls,
           filmUrl: $("filmUrl").value.trim(),
           trailerUrl: $("trailerUrl").value.trim(),
@@ -846,6 +861,7 @@
           promoCode: appliedPromo ? appliedPromo.code : "",
           promoType: appliedPromo ? (appliedPromo.type || "") : "",
           promoValue: appliedPromo ? Number(appliedPromo.value || 0) : 0,
+          promoCountUpdated,
           paymentReceiptUrl: receiptUrl,
           under30MinConfirmed: true,
           residency: "EG",
@@ -859,6 +875,7 @@
         $("submitForm").classList.add("hidden");
         $("successView").classList.remove("hidden");
       } catch (err) {
+        console.error("Submission failed:", err);
         $("submitBtn").disabled = false;
         $("progressMsg").textContent = "";
         $("formError").textContent = err.message || "Submission error.";

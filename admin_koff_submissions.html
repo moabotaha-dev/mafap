@@ -391,6 +391,7 @@
         ["ترجمة مدمجة Burned-in", item.englishSubtitlesBurnedIn ? "نعم" : "لا — يجب تضمين ملف الترجمة الإنجليزية ضمن رابط الفيلم"],
         ["الرسوم النهائية", `${item.feeEgp ?? 200} EGP`],
         ["البرومو كود المستخدم", item.promoCode ? `${item.promoCode} (خصم ${item.discountEgp || 0} EGP من ${item.originalFeeEgp || 200} EGP)` : "لم يُستخدم"],
+        ["تحديث عدّاد الكود", item.promoCountUpdated ? "تم" : "لم يتم / غير مستخدم"],
         ["مدة ≤ 30 دقيقة", item.under30MinConfirmed ? "نعم" : "لا"],
         ["الحالة", item.status || "pending"]
       ];
@@ -407,6 +408,7 @@
 
       const files = [];
       if (item.posterUrl) files.push({ label: "Poster", url: item.posterUrl });
+      if (item.directorPhotoUrl) files.push({ label: "Director Photo", url: item.directorPhotoUrl });
       if (item.paymentReceiptUrl) files.push({ label: "Payment Receipt", url: item.paymentReceiptUrl });
       (item.stillsUrls || []).forEach((u, i) => files.push({ label: `Still ${i + 1}`, url: u }));
 
