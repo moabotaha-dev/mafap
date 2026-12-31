@@ -43,6 +43,7 @@
       padding: 10px 18px; border-radius: 2px; border: 1px solid var(--line);
       background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
     }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
     .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
     .btn-gold:hover { filter: brightness(1.08); }
     .btn-sm { padding: 7px 12px; font-size: 12px; }
@@ -403,6 +404,7 @@
         lblPayTitle: "رسوم التقديم: 200 جنيه مصري",
         lblPromo: "كود الخصم / Promo Code (اختياري)",
         applyPromoBtn: "تطبيق الكود", clearPromoBtn: "إزالة",
+        promoChecking: "جاري التحقق من الكود...",
         promoInvalid: "كود الخصم غير صحيح.",
         promoPaused: "كود الخصم معطّل مؤقتًا.",
         promoDisabled: "كود الخصم متوقف نهائيًا.",
@@ -426,7 +428,7 @@
         errRequired: "يُرجى استكمال جميع الحقول المطلوبة.",
         errStills: "يُرجى إرفاق 3 صور Stills على الأقل.",
         errCast: "يجب إدخال ممثل واحد على الأقل مع اسم الممثل واسم الشخصية بالعربي والإنجليزي.",
-        errDuration: "مرفوض: يجب تأكيد أن الفيلم قصير ولا يتجاوز 30 دقيقة شاملًا التترات قبل إرسال الطلب."
+        errDuration: "مرفوض: يجب تأكيد أن الفيلم قصير ولا تتجاوز مدته 30 دقيقة شاملًا التترات قبل إرسال الطلب."
       },
       en: {
         dir: "ltr", lang: "en", btn: "العربية",
@@ -458,6 +460,7 @@
         lblPayTitle: "Submission Fee: 200 EGP",
         lblPromo: "Promo Code (Optional)",
         applyPromoBtn: "Apply", clearPromoBtn: "Clear",
+        promoChecking: "Checking code...",
         promoInvalid: "Invalid promo code.",
         promoPaused: "This promo code is temporarily paused.",
         promoDisabled: "This promo code is permanently disabled.",
@@ -618,7 +621,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    $("applyPromoBtn").onclick = async () => {
+    async function applyPromoCode() {
       const t = I18N[lang];
       const code = $("promoInput").value.trim().toUpperCase();
       $("promoMsg").className = "promo-msg promo-err";
@@ -628,10 +631,15 @@
         updateFeeUI();
         return;
       }
+      const btn = $("applyPromoBtn");
+      btn.disabled = true;
+      $("promoMsg").className = "promo-msg";
+      $("promoMsg").textContent = t.promoChecking;
       try {
         const snap = await getDoc(doc(db, "koff_promo_codes", code));
         if (!snap.exists()) {
           appliedPromo = null;
+          $("promoMsg").className = "promo-msg promo-err";
           $("promoMsg").textContent = t.promoInvalid;
           updateFeeUI();
           return;
@@ -639,6 +647,7 @@
         const check = validatePromoDoc(code, snap.data());
         if (!check.ok) {
           appliedPromo = null;
+          $("promoMsg").className = "promo-msg promo-err";
           $("promoMsg").textContent = check.msg;
           updateFeeUI();
           return;
@@ -649,9 +658,22 @@
         $("promoMsg").textContent = fee === 0 ? t.promoAppliedFree(code) : t.promoAppliedAmt(code, fee);
         updateFeeUI();
       } catch (err) {
+        appliedPromo = null;
+        $("promoMsg").className = "promo-msg promo-err";
         $("promoMsg").textContent = err.message || t.promoInvalid;
+        updateFeeUI();
+      } finally {
+        btn.disabled = false;
       }
-    };
+    }
+
+    $("applyPromoBtn").onclick = applyPromoCode;
+    $("promoInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyPromoCode();
+      }
+    });
 
     $("clearPromoBtn").onclick = () => {
       appliedPromo = null;

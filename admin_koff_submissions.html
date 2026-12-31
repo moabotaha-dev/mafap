@@ -17,6 +17,7 @@
     .wrap { max-width: 1220px; margin: 28px auto 72px; padding: 0 18px; display: grid; gap: 22px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 9px 15px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
     .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
@@ -189,6 +190,12 @@
     let unsubPromos = null;
     const $ = (id) => document.getElementById(id);
 
+    function setPromoMsg(msg, isErr = false) {
+      const el = $("promoStatusMsg");
+      el.style.color = isErr ? "#fca5a5" : "#86efac";
+      el.textContent = msg;
+    }
+
     function fmtDate(ts) {
       if (!ts) return "—";
       const d = ts.toDate ? ts.toDate() : new Date(ts);
@@ -220,44 +227,70 @@
           </td>
         `;
         tr.querySelector('[data-act="toggle"]').onclick = async () => {
-          const next = st === "active" ? "paused" : "active";
-          await updateDoc(doc(db, "koff_promo_codes", p.id), { status: next });
+          try {
+            const next = st === "active" ? "paused" : "active";
+            await updateDoc(doc(db, "koff_promo_codes", p.id), { status: next, updatedAt: serverTimestamp() });
+            setPromoMsg(`تم تحديث حالة ${p.id} إلى ${next}`);
+          } catch (err) {
+            setPromoMsg(`تعذر التحديث: ${err.message || err}`, true);
+          }
         };
         tr.querySelector('[data-act="del"]').onclick = async () => {
-          await deleteDoc(doc(db, "koff_promo_codes", p.id));
+          try {
+            await deleteDoc(doc(db, "koff_promo_codes", p.id));
+            setPromoMsg(`تم حذف الكود ${p.id}`);
+          } catch (err) {
+            setPromoMsg(`تعذر الحذف: ${err.message || err}`, true);
+          }
         };
         tb.appendChild(tr);
       });
     }
 
-    $("savePromoBtn").onclick = async () => {
+    async function savePromoCode() {
       const code = $("promoCodeInput").value.trim().toUpperCase();
-      $("promoStatusMsg").textContent = "";
+      setPromoMsg("");
       if (!code) {
-        $("promoStatusMsg").style.color = "#fca5a5";
-        $("promoStatusMsg").textContent = "اكتب اسم الكود أولًا.";
+        setPromoMsg("اكتب اسم الكود أولًا.", true);
+        $("promoCodeInput").focus();
         return;
       }
-      const type = $("promoTypeInput").value;
-      const value = Number($("promoValueInput").value || 0);
-      const maxUses = Number($("promoMaxUsesInput").value || 0);
-      const status = $("promoStatusInput").value;
-      const existing = promos.find(x => x.id === code);
+      const btn = $("savePromoBtn");
+      btn.disabled = true;
+      try {
+        const type = $("promoTypeInput").value;
+        const value = Math.max(0, Number($("promoValueInput").value || 0));
+        const maxUses = Math.max(0, Number($("promoMaxUsesInput").value || 0));
+        const status = $("promoStatusInput").value;
+        const existing = promos.find(x => x.id === code);
 
-      await setDoc(doc(db, "koff_promo_codes", code), {
-        code,
-        type,
-        value: type === "waive" ? 0 : value,
-        maxUses,
-        usedCount: existing ? Number(existing.usedCount || 0) : 0,
-        status,
-        updatedAt: serverTimestamp(),
-        createdAt: existing?.createdAt || serverTimestamp()
-      }, { merge: true });
+        await setDoc(doc(db, "koff_promo_codes", code), {
+          code,
+          type,
+          value: type === "waive" ? 0 : value,
+          maxUses,
+          usedCount: existing ? Number(existing.usedCount || 0) : 0,
+          status,
+          updatedAt: serverTimestamp(),
+          createdAt: existing?.createdAt || serverTimestamp()
+        }, { merge: true });
 
-      $("promoStatusMsg").style.color = "#86efac";
-      $("promoStatusMsg").textContent = `تم حفظ الكود ${code}`;
-    };
+        $("promoCodeInput").value = "";
+        setPromoMsg(`تم حفظ الكود ${code}`);
+      } catch (err) {
+        setPromoMsg(`خطأ أثناء الحفظ: ${err.message || err}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    $("savePromoBtn").onclick = savePromoCode;
+    $("promoCodeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        savePromoCode();
+      }
+    });
 
     function renderCards() {
       const grid = $("cardsGrid");
@@ -335,13 +368,21 @@
     $("closeModalBtn").onclick = () => $("detailModal").classList.add("hidden");
     $("saveStatusBtn").onclick = async () => {
       if (!currentItem) return;
-      await updateDoc(doc(db, "koff_submissions", currentItem.id), { status: $("statusSelect").value });
-      $("detailModal").classList.add("hidden");
+      try {
+        await updateDoc(doc(db, "koff_submissions", currentItem.id), { status: $("statusSelect").value });
+        $("detailModal").classList.add("hidden");
+      } catch (err) {
+        alert(err.message || "تعذر حفظ الحالة");
+      }
     };
     $("deleteSubBtn").onclick = async () => {
       if (!currentItem) return;
-      await deleteDoc(doc(db, "koff_submissions", currentItem.id));
-      $("detailModal").classList.add("hidden");
+      try {
+        await deleteDoc(doc(db, "koff_submissions", currentItem.id));
+        $("detailModal").classList.add("hidden");
+      } catch (err) {
+        alert(err.message || "تعذر حذف الطلب");
+      }
     };
 
     $("loginBtn").onclick = async () => {
@@ -367,11 +408,15 @@
         unsubSubs = onSnapshot(qSubs, (snap) => {
           items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderCards();
+        }, (err) => {
+          console.error("Submissions listener error:", err);
         });
 
         unsubPromos = onSnapshot(collection(db, "koff_promo_codes"), (snap) => {
           promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderPromos();
+        }, (err) => {
+          setPromoMsg(`تعذر قراءة الأكواد: ${err.message || err}`, true);
         });
       } else {
         $("dashView").classList.add("hidden");
