@@ -65,7 +65,7 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     label { display: grid; gap: 7px; font-size: 13px; color: var(--muted); }
-    input[type="text"], input[type="email"], input[type="url"], input[type="tel"], select {
+    input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="number"], select {
       width: 100%; background: #090b12; color: var(--ink);
       border: 1px solid var(--line); border-radius: 2px; padding: 11px 12px; font-size: 14px; font-family: inherit;
     }
@@ -190,6 +190,11 @@
         <label>
           <span id="lblTitleOrig">اسم الفيلم الأصلي (إن وجد)</span>
           <input type="text" id="filmTitleOrig" />
+        </label>
+        <label>
+          <span><span id="lblReleaseYear">سنة إنتاج الفيلم</span><span class="req">*</span></span>
+          <input type="number" id="releaseYear" dir="ltr" min="1900" max="2100" placeholder="2025" required />
+          <span class="hint" id="releaseYearHint"></span>
         </label>
         <label>
           <span><span id="lblDirectorAr">اسم المخرج (بالعربية)</span><span class="req">*</span></span>
@@ -385,6 +390,7 @@
         lblRoleOther: "اذكر صفتك بالعمل", lblPhone: "رقم الموبايل / واتساب", lblEmail: "البريد الإلكتروني",
         lblInstagram: "حساب إنستجرام", lblFacebook: "حساب فيسبوك (اختياري)",
         lblTitleEn: "اسم الفيلم باللغة الإنجليزية", lblTitleOrig: "اسم الفيلم الأصلي (إن وجد)",
+        lblReleaseYear: "سنة إنتاج الفيلم",
         lblDirectorAr: "اسم المخرج (بالعربية)", lblDirectorEn: "اسم المخرج (بالإنجليزية)",
         lblGenre: "نوع الفيلم (الأفلام القصيرة فقط)", optGenreEmpty: "اختر نوع الفيلم...",
         gDrama: "دراما", gFantasy: "فانتازيا", gRomance: "رومانسي", gComedy: "كوميدي", gAnimation: "أنيميشن",
@@ -426,6 +432,8 @@
         uploading: "جاري رفع الصور عبر ImgBB...",
         saving: "جاري حفظ الطلب...",
         errRequired: "يُرجى استكمال جميع الحقول المطلوبة.",
+        errYearInvalid: "يُرجى إدخال سنة إنتاج صحيحة.",
+        errYearMin: (y) => `مرفوض: يجب ألا يكون إنتاج الفيلم أقدم من سنة ${y}.`,
         errStills: "يُرجى إرفاق 3 صور Stills على الأقل.",
         errCast: "يجب إدخال ممثل واحد على الأقل مع اسم الممثل واسم الشخصية بالعربي والإنجليزي.",
         errDuration: "مرفوض: يجب تأكيد أن الفيلم قصير ولا تتجاوز مدته 30 دقيقة شاملًا التترات قبل إرسال الطلب."
@@ -441,6 +449,7 @@
         lblRoleOther: "Specify Your Role", lblPhone: "Mobile / WhatsApp Number", lblEmail: "Email Address",
         lblInstagram: "Instagram Handle / URL", lblFacebook: "Facebook Profile (Optional)",
         lblTitleEn: "Film Title (English)", lblTitleOrig: "Original Film Title (if any)",
+        lblReleaseYear: "Film Release Year",
         lblDirectorAr: "Director Name (Arabic)", lblDirectorEn: "Director Name (English)",
         lblGenre: "Film Genre (Short Films Only)", optGenreEmpty: "Select genre...",
         gDrama: "Drama", gFantasy: "Fantasy", gRomance: "Romance", gComedy: "Comedy", gAnimation: "Animation",
@@ -482,6 +491,8 @@
         uploading: "Uploading images to ImgBB...",
         saving: "Saving submission...",
         errRequired: "Please complete all required fields.",
+        errYearInvalid: "Please enter a valid release year.",
+        errYearMin: (y) => `Rejected: The film must not be older than ${y}.`,
         errStills: "Please upload at least 3 still images.",
         errCast: "At least 1 cast member with Arabic and English actor & character names is required.",
         errDuration: "Rejected: You must confirm that the film is 30 minutes or less including credits before submitting."
@@ -490,7 +501,18 @@
 
     let lang = "ar";
     let appliedPromo = null;
+    let minReleaseYear = null;
     const $ = (id) => document.getElementById(id);
+
+    function updateReleaseYearHint() {
+      if (!minReleaseYear) {
+        $("releaseYearHint").textContent = "";
+        return;
+      }
+      $("releaseYearHint").textContent = lang === "ar"
+        ? `الحد الأدنى المسموح: ${minReleaseYear} أو أحدث.`
+        : `Minimum allowed year: ${minReleaseYear} or newer.`;
+    }
 
     function computeFee(promo) {
       if (!promo) return BASE_FEE_EGP;
@@ -598,6 +620,7 @@
       document.querySelectorAll(".cast-char-en").forEach(i => i.placeholder = t.phCharEn);
       document.querySelectorAll(".remove-cast").forEach(b => b.textContent = t.removeBtn);
       refreshCastControls();
+      updateReleaseYearHint();
       updateFeeUI();
     }
 
@@ -620,6 +643,16 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    (async () => {
+      try {
+        const snap = await getDoc(doc(db, "koff_config", "settings"));
+        if (snap.exists() && Number.isInteger(Number(snap.data().minReleaseYear))) {
+          minReleaseYear = Number(snap.data().minReleaseYear);
+          updateReleaseYearHint();
+        }
+      } catch (_) {}
+    })();
 
     async function applyPromoCode() {
       const t = I18N[lang];
@@ -694,6 +727,27 @@
         $("durationRow").classList.add("invalid");
         $("formError").textContent = t.errDuration;
         $("durationRow").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const releaseYear = Number($("releaseYear").value);
+      if (!Number.isInteger(releaseYear) || releaseYear < 1900 || releaseYear > 2100) {
+        $("formError").textContent = t.errYearInvalid;
+        $("releaseYear").focus();
+        return;
+      }
+
+      try {
+        const cfgSnap = await getDoc(doc(db, "koff_config", "settings"));
+        if (cfgSnap.exists() && Number.isInteger(Number(cfgSnap.data().minReleaseYear))) {
+          minReleaseYear = Number(cfgSnap.data().minReleaseYear);
+          updateReleaseYearHint();
+        }
+      } catch (_) {}
+
+      if (minReleaseYear && releaseYear < minReleaseYear) {
+        $("formError").textContent = t.errYearMin(minReleaseYear);
+        $("releaseYear").focus();
         return;
       }
 
@@ -774,6 +828,7 @@
           facebook: $("contactFacebook").value.trim(),
           filmTitle: $("filmTitleEn").value.trim(),
           originalTitle: $("filmTitleOrig").value.trim(),
+          releaseYear,
           directorName: $("directorNameAr").value.trim(),
           directorNameEn: $("directorNameEn").value.trim(),
           genre: $("filmGenre").value,

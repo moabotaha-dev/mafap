@@ -84,6 +84,21 @@
         </div>
       </div>
 
+      <!-- Release Year Settings -->
+      <section class="card">
+        <div class="top">
+          <h3 style="margin:0;color:var(--gold);">إعدادات سنة الإنتاج المسموحة</h3>
+          <span id="yearStatusMsg" style="font-size:13px;color:#86efac;"></span>
+        </div>
+        <div class="promo-form">
+          <label>
+            <span>الحد الأدنى لسنة إنتاج الفيلم (مثال: 2024)</span>
+            <input type="number" id="minReleaseYearInput" min="1900" max="2100" placeholder="2024" />
+          </label>
+          <button class="btn btn-gold" id="saveYearBtn" type="button">حفظ سنة الإنتاج</button>
+        </div>
+      </section>
+
       <!-- Promo Codes Manager -->
       <section class="card">
         <div class="top">
@@ -176,7 +191,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-    import { getFirestore, collection, query, orderBy, onSnapshot, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
     import { firebaseConfig } from "./firebase-config.js";
 
     const app = initializeApp(firebaseConfig);
@@ -196,11 +211,50 @@
       el.textContent = msg;
     }
 
+    function setYearMsg(msg, isErr = false) {
+      const el = $("yearStatusMsg");
+      el.style.color = isErr ? "#fca5a5" : "#86efac";
+      el.textContent = msg;
+    }
+
     function fmtDate(ts) {
       if (!ts) return "—";
       const d = ts.toDate ? ts.toDate() : new Date(ts);
       return d.toLocaleString("ar-EG", { dateStyle: "full", timeStyle: "medium" });
     }
+
+    async function loadYearConfig() {
+      try {
+        const snap = await getDoc(doc(db, "koff_config", "settings"));
+        if (snap.exists() && snap.data().minReleaseYear) {
+          $("minReleaseYearInput").value = snap.data().minReleaseYear;
+          setYearMsg(`الحد الأدنى الحالي: ${snap.data().minReleaseYear}`);
+        }
+      } catch (err) {
+        setYearMsg(`تعذر قراءة سنة الإنتاج: ${err.message || err}`, true);
+      }
+    }
+
+    $("saveYearBtn").onclick = async () => {
+      const raw = Number($("minReleaseYearInput").value);
+      if (!Number.isInteger(raw) || raw < 1900 || raw > 2100) {
+        setYearMsg("اكتب سنة صحيحة بين 1900 و 2100.", true);
+        return;
+      }
+      const btn = $("saveYearBtn");
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, "koff_config", "settings"), {
+          minReleaseYear: raw,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setYearMsg(`تم حفظ الحد الأدنى لسنة الإنتاج: ${raw}`);
+      } catch (err) {
+        setYearMsg(`خطأ أثناء الحفظ: ${err.message || err}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
     function renderPromos() {
       const tb = $("promoTableBody");
@@ -303,7 +357,7 @@
           <div class="film-meta">
             <div class="film-title">${item.filmTitle || "Untitled"}</div>
             <div class="film-dir">${item.directorNameEn || item.directorName || ""}</div>
-            <div style="font-size:12px;color:var(--gold);margin-top:4px;">${item.promoCode ? `Promo: ${item.promoCode} (${item.feeEgp ?? 200} EGP)` : `Fee: ${item.feeEgp ?? 200} EGP`}</div>
+            <div style="font-size:12px;color:var(--gold);margin-top:4px;">${item.releaseYear ? `Year: ${item.releaseYear} • ` : ""}${item.promoCode ? `Promo: ${item.promoCode} (${item.feeEgp ?? 200} EGP)` : `Fee: ${item.feeEgp ?? 200} EGP`}</div>
           </div>
         `;
         card.onclick = () => openModal(item);
@@ -320,6 +374,7 @@
         ["وقت الإرسال", fmtDate(item.createdAt)],
         ["اسم الفيلم (EN)", item.filmTitle || "—"],
         ["الاسم الأصلي", item.originalTitle || "—"],
+        ["سنة إنتاج الفيلم", item.releaseYear || "—"],
         ["المخرج (AR)", item.directorName || "—"],
         ["المخرج (EN)", item.directorNameEn || "—"],
         ["مقدم الفيلم", item.submitterName || "—"],
@@ -403,6 +458,8 @@
         $("loginCard").classList.add("hidden");
         $("dashView").classList.remove("hidden");
         $("adminMail").textContent = user.email || "";
+
+        loadYearConfig();
 
         const qSubs = query(collection(db, "koff_submissions"), orderBy("createdAt", "desc"));
         unsubSubs = onSnapshot(qSubs, (snap) => {
