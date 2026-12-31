@@ -17,8 +17,21 @@
     .wrap { max-width: 1220px; margin: 28px auto 72px; padding: 0 18px; display: grid; gap: 22px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 9px 15px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-gold { background: var(--gold); color: #090a0d; border-color: var(--gold); }
     .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+    .promo-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; margin-top: 12px; }
+    .promo-form label { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
+    .promo-form input, .promo-form select { padding: 9px 10px; background: #090b12; color: #fff; border: 1px solid var(--line); border-radius: 6px; font-family: inherit; }
+    .promo-table-wrap { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    th { color: var(--gold); background: var(--surface-2); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-active { background: rgba(34,197,94,.18); color: #86efac; }
+    .b-paused { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .b-disabled { background: rgba(239,68,68,.18); color: #fca5a5; }
 
     .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
     .film-card {
@@ -70,6 +83,62 @@
         </div>
       </div>
 
+      <!-- Promo Codes Manager -->
+      <section class="card">
+        <div class="top">
+          <h3 style="margin:0;color:var(--gold);">إدارة أكواد الخصم (Promo Codes)</h3>
+          <span id="promoStatusMsg" style="font-size:13px;color:#86efac;"></span>
+        </div>
+
+        <div class="promo-form">
+          <label>
+            <span>الكود</span>
+            <input type="text" id="promoCodeInput" dir="ltr" placeholder="EGYPT100" style="text-transform:uppercase;" />
+          </label>
+          <label>
+            <span>النوع</span>
+            <select id="promoTypeInput">
+              <option value="waive">إعفاء كامل (0 EGP)</option>
+              <option value="amount">خصم مبلغ (EGP)</option>
+              <option value="percent">خصم نسبة (%)</option>
+            </select>
+          </label>
+          <label>
+            <span>القيمة</span>
+            <input type="number" id="promoValueInput" min="0" value="0" />
+          </label>
+          <label>
+            <span>الحد الأقصى للاستخدام (0 = غير محدود)</span>
+            <input type="number" id="promoMaxUsesInput" min="0" value="0" />
+          </label>
+          <label>
+            <span>الحالة</span>
+            <select id="promoStatusInput">
+              <option value="active">active</option>
+              <option value="paused">paused</option>
+              <option value="disabled">disabled</option>
+            </select>
+          </label>
+          <button class="btn btn-gold" id="savePromoBtn" type="button">حفظ / إضافة الكود</button>
+        </div>
+
+        <div class="promo-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الكود</th>
+                <th>النوع</th>
+                <th>القيمة</th>
+                <th>الاستخدام</th>
+                <th>الحالة</th>
+                <th>تحكم</th>
+              </tr>
+            </thead>
+            <tbody id="promoTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <div class="grid-cards" id="cardsGrid"></div>
     </div>
   </div>
@@ -106,7 +175,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-    import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
     import { firebaseConfig } from "./firebase-config.js";
 
     const app = initializeApp(firebaseConfig);
@@ -114,7 +183,10 @@
     const db = getFirestore(app);
 
     let items = [];
+    let promos = [];
     let currentItem = null;
+    let unsubSubs = null;
+    let unsubPromos = null;
     const $ = (id) => document.getElementById(id);
 
     function fmtDate(ts) {
@@ -122,6 +194,70 @@
       const d = ts.toDate ? ts.toDate() : new Date(ts);
       return d.toLocaleString("ar-EG", { dateStyle: "full", timeStyle: "medium" });
     }
+
+    function renderPromos() {
+      const tb = $("promoTableBody");
+      tb.innerHTML = "";
+      if (!promos.length) {
+        tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;">لا توجد أكواد مضافة بعد.</td></tr>`;
+        return;
+      }
+      promos.forEach((p) => {
+        const st = p.status || "active";
+        const badgeCls = st === "active" ? "b-active" : (st === "paused" ? "b-paused" : "b-disabled");
+        const valText = p.type === "waive" ? "0 EGP" : (p.type === "percent" ? `${p.value || 0}%` : `${p.value || 0} EGP`);
+        const maxText = Number(p.maxUses || 0) > 0 ? p.maxUses : "∞";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td dir="ltr" style="font-weight:700;color:var(--gold);">${p.id}</td>
+          <td>${p.type || "waive"}</td>
+          <td>${valText}</td>
+          <td>${Number(p.usedCount || 0)} / ${maxText}</td>
+          <td><span class="badge ${badgeCls}">${st}</span></td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" data-act="toggle" data-id="${p.id}">${st === "active" ? "إيقاف مؤقت" : "تفعيل"}</button>
+            <button class="btn btn-sm" data-act="del" data-id="${p.id}" style="border-color:#ef4444;color:#fca5a5;">حذف</button>
+          </td>
+        `;
+        tr.querySelector('[data-act="toggle"]').onclick = async () => {
+          const next = st === "active" ? "paused" : "active";
+          await updateDoc(doc(db, "koff_promo_codes", p.id), { status: next });
+        };
+        tr.querySelector('[data-act="del"]').onclick = async () => {
+          await deleteDoc(doc(db, "koff_promo_codes", p.id));
+        };
+        tb.appendChild(tr);
+      });
+    }
+
+    $("savePromoBtn").onclick = async () => {
+      const code = $("promoCodeInput").value.trim().toUpperCase();
+      $("promoStatusMsg").textContent = "";
+      if (!code) {
+        $("promoStatusMsg").style.color = "#fca5a5";
+        $("promoStatusMsg").textContent = "اكتب اسم الكود أولًا.";
+        return;
+      }
+      const type = $("promoTypeInput").value;
+      const value = Number($("promoValueInput").value || 0);
+      const maxUses = Number($("promoMaxUsesInput").value || 0);
+      const status = $("promoStatusInput").value;
+      const existing = promos.find(x => x.id === code);
+
+      await setDoc(doc(db, "koff_promo_codes", code), {
+        code,
+        type,
+        value: type === "waive" ? 0 : value,
+        maxUses,
+        usedCount: existing ? Number(existing.usedCount || 0) : 0,
+        status,
+        updatedAt: serverTimestamp(),
+        createdAt: existing?.createdAt || serverTimestamp()
+      }, { merge: true });
+
+      $("promoStatusMsg").style.color = "#86efac";
+      $("promoStatusMsg").textContent = `تم حفظ الكود ${code}`;
+    };
 
     function renderCards() {
       const grid = $("cardsGrid");
@@ -219,14 +355,23 @@
     $("logoutBtn").onclick = () => signOut(auth);
 
     onAuthStateChanged(auth, (user) => {
+      if (unsubSubs) { unsubSubs(); unsubSubs = null; }
+      if (unsubPromos) { unsubPromos(); unsubPromos = null; }
+
       if (user) {
         $("loginCard").classList.add("hidden");
         $("dashView").classList.remove("hidden");
         $("adminMail").textContent = user.email || "";
-        const q = query(collection(db, "koff_submissions"), orderBy("createdAt", "desc"));
-        onSnapshot(q, (snap) => {
+
+        const qSubs = query(collection(db, "koff_submissions"), orderBy("createdAt", "desc"));
+        unsubSubs = onSnapshot(qSubs, (snap) => {
           items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderCards();
+        });
+
+        unsubPromos = onSnapshot(collection(db, "koff_promo_codes"), (snap) => {
+          promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderPromos();
         });
       } else {
         $("dashView").classList.add("hidden");
