@@ -134,6 +134,7 @@
           <div class="film-meta">
             <div class="film-title">${item.filmTitle || "Untitled"}</div>
             <div class="film-dir">${item.directorNameEn || item.directorName || ""}</div>
+            <div style="font-size:12px;color:var(--gold);margin-top:4px;">${item.promoCode ? `Promo: ${item.promoCode} (${item.feeEgp ?? 200} EGP)` : `Fee: ${item.feeEgp ?? 200} EGP`}</div>
           </div>
         `;
         card.onclick = () => openModal(item);
@@ -164,7 +165,8 @@
         ["رابط التريلر", item.trailerUrl ? `<a href="${item.trailerUrl}" target="_blank" rel="noopener">${item.trailerUrl}</a>` : "—"],
         ["باسورد الفيلم", item.filmPassword || "—"],
         ["ترجمة مدمجة Burned-in", item.englishSubtitlesBurnedIn ? "نعم" : "لا — يجب تضمين ملف الترجمة الإنجليزية ضمن رابط الفيلم"],
-        ["الرسوم", `${item.feeEgp || 200} EGP`],
+        ["الرسوم النهائية", `${item.feeEgp ?? 200} EGP`],
+        ["البرومو كود المستخدم", item.promoCode ? `${item.promoCode} (خصم ${item.discountEgp || 0} EGP من ${item.originalFeeEgp || 200} EGP)` : "لم يُستخدم"],
         ["مدة ≤ 30 دقيقة", item.under30MinConfirmed ? "نعم" : "لا"],
         ["الحالة", item.status || "pending"]
       ];
