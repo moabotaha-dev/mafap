@@ -433,8 +433,8 @@
         succTitle: "تم التقديم بنجاح",
         succDesc: "تم استلام طلب مشاركة فيلمك في النسخة الأولى من مهرجان كيميت للأفلام القصيرة أونلاين (KOFF).",
         succHomeBtn: "العودة إلى صفحة المهرجان",
-        uploading: "جاري رفع الصور عبر ImgBB...",
-        saving: "جاري حفظ الطلب...",
+        uploading: "انتظر، لا تغلق الصفحة...",
+        saving: "جاري اعتماد الطلب، لا تغلق الصفحة...",
         errRequired: "يُرجى استكمال جميع الحقول المطلوبة.",
         errYearInvalid: "يُرجى إدخال سنة إنتاج صحيحة.",
         errYearMin: (y) => `مرفوض: يجب ألا يكون إنتاج الفيلم أقدم من سنة ${y}.`,
@@ -492,8 +492,8 @@
         succTitle: "Submission Received",
         succDesc: "Your short film submission for Kemet Online Film Festival (KOFF) — First Edition has been received.",
         succHomeBtn: "Back to Festival Page",
-        uploading: "Uploading images to ImgBB...",
-        saving: "Saving submission...",
+        uploading: "Please wait, do not close the page...",
+        saving: "Finalizing submission, do not close the page...",
         errRequired: "Please complete all required fields.",
         errYearInvalid: "Please enter a valid release year.",
         errYearMin: (y) => `Rejected: The film must not be older than ${y}.`,
@@ -554,18 +554,72 @@
       return { ok: true, promo: { code, ...data } };
     }
 
-    async function uploadToImgBB(file) {
-      const fd = new FormData();
-      fd.append("image", file);
-      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
-        method: "POST",
-        body: fd
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success || !json.data?.url) {
-        throw new Error(json.error?.message || "ImgBB upload failed");
+    async function optimizeImage(file, maxDim = 1600, quality = 0.84) {
+      if (!file.type.startsWith("image/") || file.type === "image/gif" || file.size <= 900 * 1024) {
+        return file;
       }
-      return json.data.url;
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close();
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (!blob || blob.size >= file.size) return file;
+        return new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" });
+      } catch (_) {
+        return file;
+      }
+    }
+
+    async function uploadImage(file, label = "image") {
+      const maxBytes = 10 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        throw new Error(`الملف (${label}) أكبر من 10MB.`);
+      }
+
+      const prepared = await optimizeImage(file);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+
+      try {
+        const fd = new FormData();
+        fd.append("image", prepared);
+        const res = await fetch(
+          `https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`,
+          { method: "POST", body: fd, signal: controller.signal }
+        );
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.success || !json?.data?.url) {
+          throw new Error(json?.error?.message || `فشل رفع ${label}`);
+        }
+        return json.data.url;
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error(`انتهت مهلة رفع ${label}.`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function uploadInBatches(tasks, batchSize = 3) {
+      const results = new Array(tasks.length);
+      let cursor = 0;
+      async function worker() {
+        while (cursor < tasks.length) {
+          const i = cursor++;
+          results[i] = await tasks[i]();
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(batchSize, tasks.length) }, worker));
+      return results;
     }
 
     function refreshCastControls() {
@@ -804,13 +858,24 @@
         $("submitBtn").disabled = true;
         $("progressMsg").textContent = t.uploading;
 
-        const posterUrl = await uploadToImgBB(posterFile);
-        const directorPhotoUrl = await uploadToImgBB(directorPhotoFile);
-        const receiptUrl = (finalFee > 0 && receiptFile) ? await uploadToImgBB(receiptFile) : "";
-        const stillsUrls = [];
-        for (const f of stillsFiles) {
-          stillsUrls.push(await uploadToImgBB(f));
+        const coreTasks = [
+          () => uploadImage(posterFile, "Poster"),
+          () => uploadImage(directorPhotoFile, "Director Photo")
+        ];
+        if (finalFee > 0 && receiptFile) {
+          coreTasks.push(() => uploadImage(receiptFile, "Receipt"));
         }
+
+        const stillTasks = stillsFiles.map((f, i) => () => uploadImage(f, `Still ${i + 1}`));
+
+        const [coreUrls, stillsUrls] = await Promise.all([
+          uploadInBatches(coreTasks, 3),
+          uploadInBatches(stillTasks, 3)
+        ]);
+
+        const posterUrl = coreUrls[0];
+        const directorPhotoUrl = coreUrls[1];
+        const receiptUrl = (finalFee > 0 && receiptFile) ? (coreUrls[2] || "") : "";
 
         $("progressMsg").textContent = t.saving;
 
